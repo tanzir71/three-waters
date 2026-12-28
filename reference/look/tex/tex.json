@@ -1,0 +1,225 @@
+{
+ "gravel": {
+  "asset": "gravel_road",
+  "mean": [
+   0.4755,
+   0.3464,
+   0.2491
+  ]
+ },
+ "clay": {
+  "asset": "brown_mud_03",
+  "mean": [
+   0.3251,
+   0.2882,
+   0.2317
+  ]
+ },
+ "litter": {
+  "asset": "forest_leaves_03",
+  "mean": [
+   0.2701,
+   0.2113,
+   0.1245
+  ]
+ },
+ "grass": {
+  "asset": "grass_path_2",
+  "mean": [
+   0.5544,
+   0.5051,
+   0.3883
+  ]
+ },
+ "mud": {
+  "asset": "muddy_tracks",
+  "mean": [
+   0.3131,
+   0.1862,
+   0.108
+  ]
+ },
+ "laterite": {
+  "asset": "red_laterite_soil_stones",
+  "mean": [
+   0.3956,
+   0.2443,
+   0.1815
+  ]
+ },
+ "redmud": {
+  "asset": "red_dirt_mud_01",
+  "mean": [
+   0.4928,
+   0.3273,
+   0.2085
+  ]
+ },
+ "dry": {
+  "asset": "withered_grass",
+  "mean": [
+   0.6759,
+   0.5779,
+   0.4761
+  ]
+ },
+ "rocky": {
+  "asset": "rocky_trail",
+  "mean": [
+   0.5754,
+   0.5033,
+   0.4182
+  ]
+ },
+ "basalt": {
+  "asset": "dark_rock",
+  "mean": [
+   0.129,
+   0.1101,
+   0.092
+  ]
+ },
+ "mossrock": {
+  "asset": "mossy_rock",
+  "mean": [
+   0.4251,
+   0.4181,
+   0.34
+  ]
+ },
+ "lime": {
+  "asset": "marble_cliff_01",
+  "mean": [
+   0.6755,
+   0.56,
+   0.4575
+  ]
+ },
+ "sand": {
+  "asset": "coast_sand_01",
+  "mean": [
+   0.5091,
+   0.4487,
+   0.3586
+  ]
+ },
+ "bark": {
+  "asset": "bark_willow",
+  "mean": [
+   0.2582,
+   0.2098,
+   0.1657
+  ]
+ },
+ "plaster": {
+  "asset": "clay_plaster",
+  "mean": [
+   0.4482,
+   0.3529,
+   0.2346
+  ]
+ },
+ "thatch": {
+  "asset": "thatch_roof_angled",
+  "mean": [
+   0.3306,
+   0.3129,
+   0.2864
+  ]
+ },
+ "sky_rain": {
+  "asset": "kloofendal_overcast_puresky",
+  "sun_height": 22.8,
+  "horizon_sun": [
+   0.594,
+   0.612,
+   0.631
+  ],
+  "horizon_back": [
+   0.498,
+   0.512,
+   0.535
+  ],
+  "zenith": [
+   0.643,
+   0.665,
+   0.696
+  ]
+ },
+ "sky_char": {
+  "asset": "kloofendal_48d_partly_cloudy_puresky",
+  "sun_height": 47.7,
+  "horizon_sun": [
+   0.86,
+   0.858,
+   0.853
+  ],
+  "horizon_back": [
+   0.613,
+   0.627,
+   0.7
+  ],
+  "zenith": [
+   0.669,
+   0.698,
+   0.766
+  ]
+ },
+ "sky_lake": {
+  "asset": "kloppenheim_06_puresky",
+  "sun_height": 7.8,
+  "horizon_sun": [
+   0.948,
+   0.907,
+   0.809
+  ],
+  "horizon_back": [
+   0.771,
+   0.771,
+   0.781
+  ],
+  "zenith": [
+   0.458,
+   0.552,
+   0.671
+  ]
+ },
+ "sky_delta": {
+  "asset": "sunflowers_puresky",
+  "sun_height": 43.0,
+  "horizon_sun": [
+   0.881,
+   0.871,
+   0.815
+  ],
+  "horizon_back": [
+   0.748,
+   0.781,
+   0.779
+  ],
+  "zenith": [
+   0.489,
+   0.552,
+   0.599
+  ]
+ },
+ "sky_sea": {
+  "asset": "wasteland_clouds_puresky",
+  "sun_height": 7.5,
+  "horizon_sun": [
+   0.966,
+   0.942,
+   0.835
+  ],
+  "horizon_back": [
+   0.624,
+   0.678,
+   0.693
+  ],
+  "zenith": [
+   0.445,
+   0.583,
+   0.671
+  ]
+ }
+}

@@ -1,0 +1,485 @@
+[
+{
+"name": "title",
+"water": "lake",
+"boat": "dingi",
+"at": "Shuvolong",
+"off": [
+120,
+-60
+],
+"turn": 0.9,
+"sec": 2,
+"cam": {
+"back": 1.5,
+"up": 0.95,
+"fov": 46,
+"pan": 0.26,
+"orbit": -0.35
+}
+},
+{
+"name": "sail",
+"water": "lake",
+"boat": "dingi",
+"at": "ReserveBazar",
+"off": [
+70,
+-60
+],
+"turn": 0.6,
+"v": 7,
+"sec": 4
+},
+{
+"name": "wait",
+"water": "lake",
+"boat": "dingi",
+"ground": "stumps",
+"n": 3,
+"turn": 0.6,
+"sec": 3,
+"cam": {
+"back": 1.05,
+"up": 1.05,
+"fov": 50,
+"orbit": -0.35,
+"pan": 0.1
+},
+"js": "const R=play.rod,b=play.b; play.S.rod='wheel'; play.aim=b.heading+.45; R.gear={line:11,reel:1.75,throw:24}; R.x=b.x+Math.sin(play.aim)*13;R.z=b.z+Math.cos(play.aim)*13;R.out=14; R.mode='wait'; R.phase='quiet'; R.wait=99; R.key='rui'; R.K={window:9};"
+},
+{
+"name": "bite",
+"water": "lake",
+"boat": "dingi",
+"ground": "weed",
+"n": 2,
+"turn": 2.2,
+"sec": 2.2,
+"cam": {
+"back": 1.05,
+"up": 1.05,
+"fov": 50,
+"orbit": -0.35,
+"pan": 0.1
+},
+"js": "const R=play.rod,b=play.b; play.S.rod='wheel'; play.aim=b.heading+.45; R.gear={line:11,reel:1.75,throw:24}; R.x=b.x+Math.sin(play.aim)*11;R.z=b.z+Math.cos(play.aim)*11;R.out=12; R.mode='wait'; R.phase='quiet'; R.wait=99; R.key='rui'; R.K={window:9};",
+"after": "play.rod.phase='take'; play.rod.left=8.99; play.rod.carry=0; play.rod.dip=1; for(let i=0;i<2;i++) G.fleet.splash(play.rod.x,play.rod.z,.8);"
+},
+{
+"name": "fight",
+"water": "lake",
+"boat": "dingi",
+"ground": "stumps",
+"turn": 2.4,
+"sec": 2.2,
+"cam": {
+"back": 1.0,
+"up": 1.05,
+"fov": 52,
+"orbit": -0.5,
+"pan": 0.17
+},
+"inp": {
+"act": true,
+"turn": 0.6
+},
+"js": "const R=play.rod,b=play.b; play.S.rod='wheel'; play.aim=b.heading+.5; R.gear={line:11,reel:1.75,throw:24}; R.x=b.x+Math.sin(play.aim)*12;R.z=b.z+Math.cos(play.aim)*12; R.mode='wait'; R.key='boal'; R.tip={x:b.x,z:b.z}; R.hook({...play.env(R.x,R.z),big:{k:'boal',kg:6.4}},[]);",
+"after": "for(let i=0;i<4;i++) G.fleet.splash(play.rod.x+i*.2,play.rod.z,.9);"
+},
+{
+"name": "jump",
+"water": "coxs",
+"boat": "nouka",
+"at": [
+1560,
+1480,
+1.27
+],
+"sec": 1.2,
+"cam": {
+"back": 1.25,
+"up": 0.55,
+"fov": 38,
+"orbit": -0.95,
+"pan": 0.13
+},
+"js": "const R=play.rod,b=play.b; play.S.rod='big'; play.aim=b.heading+.55; R.gear={line:46,reel:2.4,throw:24}; R.x=b.x+Math.sin(play.aim)*7;R.z=b.z+Math.cos(play.aim)*7; R.mode='wait'; R.key='pakhi'; R.tip={x:b.x,z:b.z}; R.hook({...play.env(R.x,R.z),big:{k:'pakhi',kg:62}},[]);",
+"after": "const f=play.rod.fish; f.phase='jump'; f.left=.50; f.vx=1; f.vz=-1.4; play.rod.T=.3; G.fell=0; for(let i=0;i<7;i++) G.fleet.splash(play.rod.x-.6+i*.2,play.rod.z,2);"
+},
+{
+"name": "card",
+"water": "kuakata",
+"boat": "nouka",
+"at": [
+-820,
+-3260,
+0.41
+],
+"sec": 1.2,
+"view": "card",
+"js": "play.catch({k:'koral',kg:12.4,cm:99,ok:true,big:false});"
+},
+{
+"name": "free",
+"water": "lake",
+"boat": "dingi",
+"at": "Balukhali",
+"off": [
+90,
+20
+],
+"turn": 1.68,
+"sec": 1.2,
+"view": "card",
+"js": "play.b.heading=.1; play.catch({k:'chitol',kg:5.4,cm:88,ok:false,why:'Endangered',big:false});"
+},
+{
+"name": "throw",
+"water": "lake",
+"boat": "dingi",
+"at": "IslandKitchen",
+"off": [
+34,
+20
+],
+"turn": 2.0,
+"sec": 0.3,
+"tool": "throw",
+"cam": {
+"back": 0.95,
+"up": 0.95,
+"fov": 50,
+"orbit": 0.45,
+"pan": -0.12
+},
+"js": "const b=play.b,N=play.net; N.t=0; N.R=3; N.quality=1; N.at=[b.x+Math.sin(b.heading-.5)*7,b.z+Math.cos(b.heading-.5)*7]; play.aim=b.heading-.5; N.mode='fly'; N.got=[];"
+},
+{
+"name": "lay",
+"water": "kuakata",
+"boat": "nouka",
+"at": "LeburChar",
+"off": [
+220,
+-90
+],
+"turn": 1.3,
+"v": 3.6,
+"sec": 12,
+"tool": "long",
+"cam": {
+"back": 1.7,
+"up": 1.7,
+"fov": 50,
+"orbit": 0.9,
+"pan": -0.1
+},
+"inp": {
+"gas": 0.36
+},
+"js": "play.long.start(play.b);"
+},
+{
+"name": "haul",
+"water": "coxs",
+"boat": "sampan",
+"at": "Darianagar",
+"off": [
+260,
+0
+],
+"turn": 0.2,
+"sec": 2,
+"tool": "long",
+"cam": {
+"back": 1.05,
+"up": 1.05,
+"fov": 50,
+"orbit": -0.7,
+"pan": 0.17
+},
+"inp": {
+"act": true
+},
+"js": "const N=play.long,b=play.b,P=[]; for(let i=0;i<30;i++) P.push([b.x+Math.sin(b.heading+.25+i*.008)*i*4,b.z+Math.cos(b.heading+.25+i*.008)*i*4]); N.P=P; N.paid=116; N.t=140; N.mode='out'; N.haul(play.env(b.x,b.z),play.r); N.catch=[{k:'rupchanda',kg:.6,at:2}];"
+},
+{
+"name": "arrive",
+"water": "kuakata",
+"boat": "nouka",
+"at": "Mohipur",
+"off": [
+52,
+-60
+],
+"turn": 2.5,
+"v": 5,
+"sec": 4
+},
+{
+"name": "sell",
+"water": "kuakata",
+"boat": "nouka",
+"at": "Mohipur",
+"off": [
+44,
+-40
+],
+"turn": 2.5,
+"sec": 1.5,
+"cam": {
+"back": 1.35,
+"up": 1.1,
+"fov": 46,
+"pan": 0.28,
+"orbit": 0.25
+}
+},
+{
+"name": "board",
+"water": "lake",
+"boat": "dingi",
+"at": "ReserveBazar",
+"off": [
+14,
+0
+],
+"turn": 0.5,
+"sec": 1.5,
+"cam": {
+"back": 1.35,
+"up": 1.0,
+"fov": 46,
+"pan": 0.3,
+"orbit": 0.35
+}
+},
+{
+"name": "yard",
+"water": "coxs",
+"boat": "moon",
+"at": "LaboniPoint",
+"off": [
+16,
+0
+],
+"turn": 1.1,
+"sec": 1.5,
+"cam": {
+"back": 1.15,
+"up": 0.95,
+"fov": 46,
+"pan": 0.26,
+"orbit": 1.1
+}
+},
+{
+"name": "night",
+"water": "chars",
+"boat": "sampan",
+"at": "NijhumDwip",
+"off": [
+14,
+0
+],
+"turn": 0.6,
+"sec": 1.5,
+"cam": {
+"back": 1.4,
+"up": 1.1,
+"fov": 46,
+"pan": 0.28,
+"orbit": 0.45
+}
+},
+{
+"name": "asks",
+"water": "coxs",
+"boat": "sampan",
+"at": "Himchari",
+"off": [
+260,
+0
+],
+"turn": 0.9,
+"v": 6,
+"sec": 3,
+"js": "const b=play.b,T=play.traffic; T.first=false; T.S=[]; const h=b.heading; T.S.push({id:991,kind:'moon',W:{P:[[b.x+6*-Math.cos(h)-9e2*Math.sin(h),b.z+6*Math.sin(h)-9e2*Math.cos(h)],[b.x+6*-Math.cos(h)+9e3*Math.sin(h),b.z+6*Math.sin(h)+9e3*Math.cos(h)]],L:[0,9900],len:9900},s:903,dir:1,x:b.x-6*Math.cos(h),z:b.z+6*Math.sin(h),h,v:7.4,lane:0,off:0,look:.3,bow:0});"
+},
+{
+"name": "storm",
+"water": "lake",
+"boat": "bara",
+"at": "Balukhali",
+"off": [
+200,
+60
+],
+"turn": 2.4,
+"v": 6,
+"sec": 3,
+"js": "play.shower.seen=()=>[play.b.heading+.25,.62,1];"
+},
+{
+"name": "rain",
+"water": "lake",
+"rain": 1,
+"boat": "bara",
+"at": "ReserveBazar",
+"off": [
+90,
+-60
+],
+"turn": 0.7,
+"v": 6,
+"sec": 4
+},
+{
+"name": "rainsea",
+"water": "coxs",
+"rain": 1,
+"boat": "trawler",
+"at": "Darianagar",
+"off": [
+330,
+0
+],
+"turn": 0.7,
+"v": 8,
+"sec": 5
+},
+{
+"name": "dam",
+"water": "lake",
+"boat": "dingi",
+"at": "KaptaiJetty",
+"off": [
+40,
+0
+],
+"turn": 0,
+"sec": 8.6,
+"cam": {
+"back": 1.7,
+"up": 1.3,
+"fov": 50,
+"orbit": 0.6,
+"pan": 0.05
+},
+"js": "const L=(await import('/reference/look/src/sim/voyage.js')).Lift; play.lift=new L(true); play.b.put(-175,3310,0,G.E.world,G.E.waves); G.cam.h=null;"
+},
+{
+"name": "gorge",
+"water": "lake",
+"boat": "dingi",
+"at": [
+-2805,
+3430,
+0
+],
+"v": 6,
+"sec": 3
+},
+{
+"name": "pause",
+"water": "chars",
+"boat": "sampan",
+"at": "DeerPoint",
+"off": [
+80,
+20
+],
+"turn": 2.0,
+"sec": 1.5,
+"cam": {
+"back": 1.4,
+"up": 1.0,
+"fov": 46,
+"pan": 0.28,
+"orbit": 0.45
+}
+},
+{
+"name": "settings",
+"water": "kuakata",
+"boat": "nouka",
+"at": "KuakataBeach",
+"off": [
+60,
+0
+],
+"turn": 0.9,
+"sec": 1.5,
+"cam": {
+"back": 1.4,
+"up": 1.1,
+"fov": 46,
+"pan": 0.28,
+"orbit": 0.9
+}
+},
+{
+"name": "birds",
+"water": "coxs",
+"boat": "moon",
+"v": 5,
+"sec": 2,
+"at": [
+0,
+0,
+0.9
+],
+"js": "const g=play.G0.filter(q=>q.sign==='birds')[1], m=await import('/reference/look/src/sim/grounds.js'), [X,Z]=m.where(g,play.S.t); play.b.put(X-Math.sin(.95)*34,Z-Math.cos(.95)*34,.95,G.E.world,G.E.waves); play.b.v=5; G.cam.h=null;"
+},
+{
+"name": "fall",
+"water": "lake",
+"boat": "dingi",
+"at": "ShuvolongFall",
+"off": [
+46,
+6
+],
+"turn": 3.0,
+"v": 3,
+"sec": 3
+},
+{
+"name": "phone",
+"water": "lake",
+"boat": "dingi",
+"at": "IslandKitchen",
+"off": [
+70,
+40
+],
+"turn": 2.3,
+"v": 6,
+"sec": 4,
+"cam": {
+"back": 0.95
+},
+"w": 844
+},
+{
+"name": "phonefight",
+"water": "coxs",
+"boat": "sampan",
+"at": [
+1500,
+1420,
+0.9
+],
+"sec": 1.6,
+"cam": {
+"back": 0.95,
+"up": 0.95,
+"fov": 48,
+"orbit": -0.5,
+"pan": 0.15
+},
+"js": "const R=play.rod,b=play.b; play.S.rod='boat'; play.aim=b.heading+.5; R.gear={line:24,reel:2,throw:24}; R.x=b.x+Math.sin(play.aim)*10;R.z=b.z+Math.cos(play.aim)*10; R.mode='wait'; R.key='dora'; R.tip={x:b.x,z:b.z}; R.hook({...play.env(R.x,R.z),big:{k:'dora',kg:9}},[]);",
+"after": "for(let i=0;i<5;i++) G.fleet.splash(play.rod.x-.4+i*.2,play.rod.z,1.2);"
+}
+]

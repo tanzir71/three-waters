@@ -1,0 +1,4 @@
+// Loads the baked waters in Node, without pictures, for the tests.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { World } from '../../../reference/look/src/world.js';
+const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../../reference/look/world'), buf = (f) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+export const load = (ids = ['lake', 'kuakata', 'chars', 'coxs']) => Object.fromEntries(ids.map((id) => { const d = path.join(dir, id), J = JSON.parse(fs.readFileSync(path.join(d, 'world.json'))); return [id, new World(J, new Uint16Array(buf(path.join(d, 'height.bin'))), null, new Float32Array(buf(path.join(d, 'far.bin'))), new Int8Array(buf(path.join(d, 'shore.bin'))), null)]; }));
