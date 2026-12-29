@@ -1,0 +1,13 @@
+// The camera. The whole boat is always in frame, and when a fish is on, the fish's side of the water too.
+import { clamp, ss, mix } from './world.js';
+export const VIEWS = { near: { back: 1, up: 1, fov: 52 }, far: { back: 1.55, up: 1.35, fov: 48 }, fight: { back: 1.10, up: 1.10, fov: 52, orbit: -.50, pan: .17 }, card: { back: 1.25, up: 1.0, fov: 46, pan: .10, orbit: .5 }, page: { back: 1.25, up: 1.05, fov: 46, pan: .30, orbit: .35 }, title: { back: 1.5, up: .75, fov: 44, pan: .24, orbit: 2.5 }, low: { back: 1.02, up: .52, fov: 56, pitch: .05 } };
+const ZERO = { back: 1, up: 1, fov: 52, orbit: 0, pitch: 0, pan: 0, side: 0, level: 0 };
+export class Chase {
+  constructor(cam) { this.c = cam; this.h = null; this.t = 0; this.shake = 1; this.turn = 0; this.tilt = 0; this.wide = 1; Object.assign(this, ZERO); }
+  to(v, sec = 1.2) { const a = Object.fromEntries(Object.keys(ZERO).map((k) => [k, this[k]])), b = { ...ZERO, ...v }; if (!sec) { Object.assign(this, b); this.go = null; } else this.go = { a, b, t: 0, sec }; }
+  /** b: boat. size: [wide, long, high] of its model. aim: a heading to face instead of the boat's own, or null */
+  update(dt, b, w, size, aim = null) { if (this.go) { const g = this.go; g.t += dt/g.sec; const k = ss(0, 1, g.t); for (const n in g.b) this[n] = mix(g.a[n], g.b[n], k); if (g.t >= 1) this.go = null; }
+    const L = size[1], k = Math.min(1, Math.abs(b.v)/11), want = aim ?? b.heading; if (this.h == null) { this.h = want; this.y = b.y; this.k = k; this.ro = 0; this.pi = 0; } this.t += dt; let e = want - this.h; e = Math.atan2(Math.sin(e), Math.cos(e)); this.h += e*(1 - Math.exp(-dt*(aim != null ? 2.2 : 2.6))); this.y += (b.y - this.y)*(1 - Math.exp(-dt*2.6)); this.k += (k - this.k)*(1 - Math.exp(-dt*1.6)); this.ro += (b.roll - this.ro)*(1 - Math.exp(-dt*4));
+    const H = this.h + this.orbit + this.turn, sh = Math.min(1, this.shake), n = (f, s) => Math.sin(this.t*f*6.283 + s)*.6 + Math.sin(this.t*f*6.283*1.71 + s*2.3)*.4; const back = (L*.70 + 2.5 + .9*this.k)*this.back, up = (1.10 + L*.105 + size[2]*.14)*this.up; const cx = b.x + Math.cos(H)*this.side, cz = b.z - Math.sin(H)*this.side; const x = cx - Math.sin(H)*back, z = cz - Math.cos(H)*back, land = Math.max(w.height(x, z), w.level(x, z)); const y = Math.max(this.y + up + this.tilt*2.4, land + .75) + n(.12, 2)*.05*sh; this.c.position.set(x, y, z);
+    const a = H + this.pan + sh*.006*n(.21, 1), p = -(.085 + .030*this.up) + this.pitch - this.tilt*.16 + sh*.004*n(.27, 3) - b.slam*.012*Math.sin(this.t*40)*sh; const c = this.c; c.up.set(0, 1, 0); c.lookAt(x + Math.sin(a)*Math.cos(p), y + Math.sin(p), z + Math.cos(a)*Math.cos(p)); c.rotateZ((this.ro*.16)*sh); c.fov = Math.min(80, (this.fov + 5*this.k)*this.wide); }
+}

@@ -3,11 +3,11 @@ import sys, os, json, importlib, numpy as np
 from kit import *
 from mathutils.bvhtree import BVHTree
 a = sys.argv[1:]; out = a[a.index('--out')+1]; os.makedirs(out, exist_ok=True); ALL = {}
-for m in ('boats', 'folk', 'things'):
+for m in ('boats', 'folk', 'things', 'crew', 'extra'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m+'.py')): M = importlib.import_module(m); ALL.update({k: (f, m) for k, f in M.ALL.items()})
 names = [x for x in a if x in ALL] or list(ALL); info = json.load(open(out+'/sizes.json')) if os.path.exists(out+'/sizes.json') else {}
 rng = np.random.default_rng(3); D = rng.normal(size=(24, 3)); D /= np.linalg.norm(D, axis=1)[:, None]; D = [Vector(d) for d in D]
-THIN = dict(hill_hut=.30, tin_house=.42, shed=.45, umbrella=.40, geobags=.40, rack=.6, ghat=.5, jetty=.7)
+THIN = dict(hill_hut=.30, tin_house=.42, shed=.45, umbrella=.40, geobags=.40, rack=.6, ghat=.5, jetty=.7, crew_m=.72, crew_f=.72, folk_m=.40, folk_f=.40)
 def make(f, reach=.9, ground=None, split=0, thin=1, dark=.12):
     V = Veh(); random.seed(7); f(V); objs = {}
     if thin < 1 and 'rudder' in V.groups: V.groups['body'] += V.groups.pop('rudder'); [bpy.data.objects.remove(o, do_unlink=True) for o in V.groups.pop('prop', [])]; V.pivot = {}
@@ -49,12 +49,12 @@ for n in [n for n in names if ALL[n][1] == 'boats']:
     export(f'{out}/{n}.glb'); info[n] = dict(size=[round(hi[i]-lo[i], 2) for i in range(3)], triangles=tris, pivots={k: [round(x, 3) for x in (-p[0], p[2], p[1])] if isinstance(p, tuple) else p for k, p in V.pivot.items()}, kb=round(os.path.getsize(f'{out}/{n}.glb')/1024)); print(n, info[n]['size'], tris, info[n]['kb'], 'KB', flush=True)
 for n in [n for n in names if ALL[n][1] == 'boats']:                     # light copies for moored boats and traffic
     bpy.ops.wm.read_factory_settings(use_empty=True); V, objs, tris = make(ALL[n][0], thin=.20); export(f'{out}/lite_{n}.glb'); print('lite', n, tris, flush=True)
-for mod in ('folk', 'things'):                                         # many small shapes in one file
+for mod in ('folk', 'things', 'crew', 'extra'):                                         # many small shapes in one file
     L = [n for n in names if ALL[n][1] == mod]
     if not L: continue
     L = [n for n in ALL if ALL[n][1] == mod]; bpy.ops.wm.read_factory_settings(use_empty=True); done = []; piv = {}; total = 0
     for n in L:
-        before = set(bpy.data.objects); V, objs, tris = make(ALL[n][0], .8, 0 if mod == 'folk' else None, 0 if mod == 'folk' else 3, THIN.get(n, .42 if n.startswith('shore') else .72 if mod == 'folk' else 1), .12 if mod == 'folk' else .50); total += tris
+        before = set(bpy.data.objects); V, objs, tris = make(ALL[n][0], .8, 0 if mod in ('folk', 'crew') else None, 3 if mod == 'things' else 0, THIN.get(n, .42 if n.startswith('shore') else .72 if mod == 'folk' else 1), .12 if mod in ('folk', 'crew') else .50); total += tris
         for g, o in objs.items(): bpy.context.view_layer.update(); o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4); o.name = n if g == 'body' else n+'_'+g; o.data.name = o.name; done.append(o)
         piv[n] = dict(triangles=tris, **{k: [round(x, 3) for x in (-p[0], p[2], p[1])] for k, p in V.pivot.items() if isinstance(p, tuple)})
     export(f'{out}/{mod}.glb'); info[mod] = piv; print(mod, len(L), 'shapes', total, 'triangles', os.path.getsize(f'{out}/{mod}.glb')//1024, 'KB', flush=True)

@@ -13,3 +13,4 @@ Run everything from the top folder. The checks that need a browser want Chrome a
 | The four sheets of land and water | `python handover/tools/world/bake_water.py reference/look/world` (numpy, scipy, opencv-python, rasterio; loads real data the first time) | no |
 | The maps of the interface | `python handover/tools/world/draw_maps.py reference/look/world reference/ui/img` | no |
 | Boats, people, things | `python handover/tools/models/build.py --out raw` then `pack.sh raw reference/look/models` (Blender as `bpy`, and `@gltf-transform/cli`) | no |
+| The small files of `docs/` (sheets, models, pictures) from `reference/look` | `node handover/tools/pack.mjs`, or `--models <folder>` after building `crew` and `extra` with `build.py` and `gltf-transform weld` and `meshopt` | no |
