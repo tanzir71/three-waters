@@ -28,3 +28,5 @@ export class World {
   land(x, z, ch) { const n = this.mask.width - 1, u = clamp((x + this.E)/(2*this.E)*n, 0, n - .001), v = clamp((z + this.E)/(2*this.E)*n, 0, n - .001), i = u | 0, j = v | 0, a = u - i, b = v - j, d = this.mask.data, w = this.mask.width, q = (y, x) => d[(y*w + x)*4 + ch]; return ((q(j, i)*(1 - a) + q(j, i + 1)*a)*(1 - b) + (q(j + 1, i)*(1 - a) + q(j + 1, i + 1)*a)*b)/255; }
   nearest(x, z) { let b = null, bd = 1e9; for (const [n, p] of Object.entries(this.nodes)) { const d = Math.hypot(p.boat[0] - x, p.boat[1] - z); if (d < bd) { bd = d; b = n; } } return { name: b, d: bd }; }
 }
+/** the solid things within reach of a boat */
+export function* solidsNear(w, x, z) { if (w.extra) yield* w.extra(x, z); if (!w.solidMap) return; const a = Math.floor(x/24), b = Math.floor(z/24); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const L = w.solidMap.get((a + i)*4096 + b + j); if (L) yield* L; } }

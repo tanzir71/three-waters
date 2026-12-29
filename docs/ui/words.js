@@ -35,6 +35,7 @@ Go there now|এখনই যান
 Close|বন্ধ
 Done|হয়েছে
 Reset|আগের মতো
+Credits|কৃতজ্ঞতা
 Look and feel|দেখা আর খেলা
 Picture|ছবি
 Low|কম
@@ -214,6 +215,15 @@ The river goes down to the sea|নদী সাগরের দিকে না�
 The lake again|আবার হ্রদ
 They heard you. Come up slowly|ওরা শব্দ পেয়েছে। আস্তে কাছে যান
 Slow down first|আগে গতি কমান
+Nothing here takes worms|এখানে কেঁচো কেউ খায় না
+Nothing here takes dough|এখানে আটার টোপ কেউ খায় না
+Nothing here takes small fish|এখানে ছোট মাছ কেউ খায় না
+Nothing here takes a plastic fish|এখানে প্লাস্টিকের মাছ কেউ খায় না
+Try worms|কেঁচো দিয়ে দেখুন
+Try dough|আটার টোপ দিয়ে দেখুন
+Try small fish|ছোট মাছ দিয়ে দেখুন
+No fish here|এখানে মাছ নেই
+Look for what floats, flies or stands in the water|দেখুন পানিতে কী ভাসে, ওড়ে বা দাঁড়িয়ে আছে
 Wait. It is only looking|থামুন। ও শুধু দেখছে
 It is carrying the bait away. Count to five|টোপ নিয়ে যাচ্ছে। পাঁচ পর্যন্ত গুনুন
 It was only resting|ও শুধু জিরোচ্ছিল

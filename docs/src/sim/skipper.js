@@ -44,5 +44,7 @@ export class Skipper {
   pack() { const S = { ...this.S, t: Math.round(this.S.t), ink: Object.keys(this.S.ink).join(' '), load: this.load ? { j: this.load.j, ...this.load.saved } : null }; return JSON.stringify(S); }
   static open(text) { const S = JSON.parse(text); if (!S || S.v > V) throw Error('newer save'); return { ...fresh(S.seed), ...S, ink: Object.fromEntries((S.ink || '').split(' ').filter(Boolean).map((k) => [k, 1])) }; }
 }
-export function store(text, box = globalThis.localStorage) { try { const old = box.getItem(KEY); if (old) box.setItem(KEY + ':before', old); box.setItem(KEY, text); return true; } catch { return false; } }
-export function restore(box = globalThis.localStorage) { for (const k of [KEY, KEY + ':before']) { try { const t = box.getItem(k); if (t) return Skipper.open(t); } catch { /* try the older one */ } } return null; }
+/** a browser that blocks storage throws as soon as you ask for it. Then nothing is kept, and the game runs */
+const shelf = () => { try { return globalThis.localStorage; } catch { return null; } };
+export function store(text, box = shelf()) { try { const old = box.getItem(KEY); if (old) box.setItem(KEY + ':before', old); box.setItem(KEY, text); return true; } catch { return false; } }
+export function restore(box = shelf()) { for (const k of [KEY, KEY + ':before']) { try { const t = box.getItem(k); if (t) return Skipper.open(t); } catch { /* try the older one */ } } return null; }

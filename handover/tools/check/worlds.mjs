@@ -1,4 +1,4 @@
-// Loads the baked waters in Node, without pictures, for the tests.
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { World } from '../../../reference/look/src/world.js';
-const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../../reference/look/world'), buf = (f) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
-export const load = (ids = ['lake', 'kuakata', 'chars', 'coxs']) => Object.fromEntries(ids.map((id) => { const d = path.join(dir, id), J = JSON.parse(fs.readFileSync(path.join(d, 'world.json'))); return [id, new World(J, new Uint16Array(buf(path.join(d, 'height.bin'))), null, new Float32Array(buf(path.join(d, 'far.bin'))), new Int8Array(buf(path.join(d, 'shore.bin'))), null)]; }));
+// Loads the baked waters of docs/ in Node, without pictures, for the tests. low: how far the lake has fallen, in metres.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { World } from '../../../docs/src/world.js'; import { inflate, heights } from '../../../docs/src/unpack.js';
+const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../../docs/world'), open = (f) => inflate(fs.readFileSync(f));
+export const load = async (ids = ['lake', 'kuakata', 'chars', 'coxs'], low = 0) => Object.fromEntries(await Promise.all(ids.map(async (id) => { const d = path.join(dir, id), J = JSON.parse(fs.readFileSync(path.join(d, 'world.json'))), [h, f, s] = await Promise.all(['height', 'far', 'shore'].map((n) => open(path.join(d, n + '.bin')))); return [id, new World(J, heights(h), null, new Float32Array(f), new Int8Array(s), null, false, id === 'lake' ? low : 0)]; })));

@@ -19,7 +19,7 @@ export class Rod {
   /** r: random numbers. env: { spotAt(x, z), depth(x, z), month, lake, rain, tide, quiet, luck, dry } */
   constructor(r) { this.r = r; this.gear = RODS.hand; this.bait = 'worm'; this.reset(); }
   reset(why = null) { Object.assign(this, { mode: 'ready', t: 0, load: 0, why, fish: null, T: 0, hot: 0, slack: 0, out: 0, x: 0, z: 0, y: 0, bend: 0, lean: 0, nib: 0, dip: 0, nets: 0, trolled: 0, warn: null, jumpT: 0, air: 0, snag: 0, done: null }); }
-  get busy() { return this.mode !== 'ready' && this.mode !== 'load'; } get fighting() { return this.mode === 'fight'; }
+  get busy() { return this.mode !== 'ready' && this.mode !== 'load'; } get fighting() { return this.mode === 'fight'; } /** the line is out and nothing has touched it */ get idle() { return this.mode === 'wait' && this.phase === 'quiet'; }
   /** b: { x, z, heading, v } the rod tip. inp: { hold, tap, give, turn -1..1 }. aim: where the rod points */
   step(dt, b, inp, env, aim = b.heading) { this.t += dt; const ev = this.ev = []; const m = this.mode; this.tip = b;
     if (m === 'ready') { if (inp.hold && env.can !== false) { this.mode = 'load'; this.t = 0; this.why = null; } }

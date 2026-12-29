@@ -4,10 +4,11 @@ A fishing game for the browser, set on Kaptai Lake, at Kuakata and at Cox's Baza
 
 ![A small boat on Kaptai Lake in warm light](handover/screens/01-title.jpg)
 
-This is the handover: a running prototype, 29 designed screens and the plan. The game itself will live in `docs/`.
+The game is in `docs/`: plain JavaScript, nothing to build. Beside it lie the prototype it grew from (`reference/`), and the plan, the research and the tools (`handover/`).
 
-- **Try it:** `node serve.mjs`, then http://localhost:5173/reference/look/
-- **Build it:** [START_HERE.md](START_HERE.md)
+- **Play it:** `node serve.mjs`, then http://localhost:5173/docs/
+- **Where it stands:** [handover/STATUS.md](handover/STATUS.md)
+- **How it was planned:** [START_HERE.md](START_HERE.md)
 - **What is not known yet:** [handover/open-gaps.md](handover/open-gaps.md)
 
 Three Waters is a project by Tanzir Rahman, [tanziro.com](https://tanziro.com). Credits for maps, scans and letters are in [handover/credits.md](handover/credits.md). Never use the maps for navigation: they are pressed together, and some places have moved.

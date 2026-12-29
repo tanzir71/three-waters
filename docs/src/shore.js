@@ -66,7 +66,8 @@ export function* furnish(engine, p) {
   // the rails of the dam lie on the slope, end to end
   if (w.J.trolley) { const [x0, z0, , z1] = w.J.trolley, at = (z) => { let s = 0; for (let i = -4; i <= 4; i++) s += Math.max(w.height(x0, z + i*1.1), w.J.drop - 1); return s/9; }; let z = z0 - 5; while (z < z1 + 6) { let d = 5.8; for (let k = 0; k < 3; k++) d = 5.8*Math.cos(Math.atan2(at(z + d) - at(z), d)); const a = at(z), b = at(z + d); put('rail', x0, z + d/2, 0, 1, ONE, (a + b)/2 + .05, 0, -Math.atan2(b - a, d)); z += d; } put('trolley', x0, z0 - 3, Math.PI, 1, ONE, at(z0 - 3) + .22, 0, Math.atan2(at(z0 - 2) - at(z0 - 4), 2)); }
   for (const s of w.J.sanctuary || []) for (let i = 0; i < 12; i++) { const a = i/12*6.283, x = s.x + Math.cos(a)*s.r, z = s.z + Math.sin(a)*s.r; if (w.depth(x, z) > .8) { put('buoy', x, z, 0, 1.2, [1.3, 1.1, .5], w.level(x, z), 1); solid(x, z, .4); } }
-  p.propList = P; for (const [n, A] of Object.entries(P)) { engine.crowd(p, n, A); yield; }
+  p.propList = P; const all = {}; p.spot = {}; for (const [n, A] of Object.entries(P)) { const b = n.replace(/[~!?]+$/, ''), t = n.slice(b.length), L = all[b] ||= []; p.spot[n] = [b, L.length]; for (const o of A) L.push(t ? Object.assign([...o], { t }) : o); }   /* one thing is drawn once, whatever its copies are marked with */
+  for (const [n, A] of Object.entries(all)) { engine.crowd(p, n, A); yield; }
   w.solidMap = new Map(); for (const s of w.solids) { const k = Math.floor(s[0]/24)*4096 + Math.floor(s[1]/24); (w.solidMap.get(k) || w.solidMap.set(k, []).get(k)).push(s); }
 }
 /** The first ten metres of the shore: roots, stones, reeds and drift where nobody lives; steps, posts with a boat on them, pots, nets and logs where somebody does. Every 6 m of bank is asked once. */
@@ -92,5 +93,3 @@ function* sights(w, { put, solid, afloat, beached, man, scene, R }) { if (!w.coa
     else if (h < .82) { if (afloat(kind, x, z, a)) { man('m_rest', x + Math.sin(a)*.3, z + Math.cos(a)*.3, a + Math.PI, 800 + i, lv - .02); put('buoy', x + Math.sin(a)*13, z + Math.cos(a)*13, 0, .9, ONE, lv, 1); } }
     else if (h < .92 && dep < 5) { put('stakes', x, z, a, 1, ONE, 0); solid(x, z, .4); put('egret', x, z, a, 1, ONE, lv + 1.5); } else { put('logs', x, z, a, 1.2, [.8, .8, .8], lv - .16, .6); put('egret', x, z, a + 1, 1, ONE, lv + .32, .6); solid(x, z, .8); } } yield; }
 export const grad = (w, x, z, e = 10) => Math.atan2(w.toShore(x + e, z) - w.toShore(x - e, z), w.toShore(x, z + e) - w.toShore(x, z - e));
-/** the solid things within reach of a boat */
-export function* solidsNear(w, x, z) { if (w.extra) yield* w.extra(x, z); if (!w.solidMap) return; const a = Math.floor(x/24), b = Math.floor(z/24); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const L = w.solidMap.get((a + i)*4096 + b + j); if (L) yield* L; } }

@@ -4,10 +4,10 @@ Run everything from the top folder. The checks that need a browser want Chrome a
 
 | What | How | Needs a browser |
 |---|---|---|
-| Every rule of the game: 33 places, crossings, 3,840 fights, 19,305 offers, saves, rain, traffic | `node handover/tools/check/test.mjs`, or one part: `test.mjs fight` | no |
-| Real keys through every page of the prototype, a picture of each | `node handover/tools/check/play.mjs . /tmp/play` | yes |
-| The 28 game pictures | `node handover/tools/check/shoot.mjs . /tmp/shots reference/look/shots.json 1600 900 high` | yes |
-| The 29 screens | `node handover/tools/check/screens.mjs .` | yes |
+| Every rule of the game in `docs/`: 33 places, crossings, 3,840 fights, 19,305 offers, saves, rain, traffic | `node handover/tools/check/test.mjs`, or one part: `test.mjs fight` | no |
+| Real keys through every page of the game in `docs/`, a picture of each | `node handover/tools/check/play.mjs . /tmp/play` | yes |
+| The 28 pictures of the prototype | `node handover/tools/check/shoot.mjs . /tmp/shots reference/look/shots.json 1600 900 high` | yes |
+| The 29 screens as they were drawn | `node handover/tools/check/screens.mjs .` | yes |
 | The fish for the fish book | `node handover/tools/check/sprites.mjs . reference/ui/img` | yes |
 | Colours against the benchmark | `python handover/tools/check/look_check.py out.jpg --ref handover/benchmark/00-the-colours-to-follow.jpg a.jpg b.jpg` | no |
 | The four sheets of land and water | `python handover/tools/world/bake_water.py reference/look/world` (numpy, scipy, opencv-python, rasterio; loads real data the first time) | no |

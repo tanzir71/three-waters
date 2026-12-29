@@ -1,6 +1,6 @@
 // How a boat moves. No physics library: one hull, six numbers, 120 steps a second.
 // The one thing this boat is known for: it has no brakes and it rides the waves. You steer with speed, let go early, and lean on the rudder.
-import { ss, clamp, mix } from './world.js'; import { solidsNear } from './shore.js';
+import { ss, clamp, mix, solidsNear } from './world.js';
 const STEP = 1/120, G = 9.81;
 /** The long pace: after a few seconds of full gas in a straight line she runs PACE faster. It makes ten kilometres of water a pleasure. Fishing, landings and corners never see it. */
 export const PACE = .55; const T0 = (i) => i.gas || 0;
@@ -15,7 +15,9 @@ export class Boat {
     // the water under five points of the hull
     const P = [[0, hl*.86], [0, -hl*.86], [hb*.9, 0], [-hb*.9, 0], [0, 0]], h = []; let gx = 0, gz = 0; for (const [a, b] of P) { const q = W.at(this.x + rx*a + fx*b, this.z + rz*a + fz*b, calm, ...sh); h.push(q[0]); gx += q[1]/5; gz += q[2]/5; }
     const len = this.spec.hull[1], ty = lv + (h[0] + h[1] + h[2] + h[3] + h[4]*2)/6 - this.load*.10*S.draught, squat = ss(2, S.top, Math.abs(this.v)), tp = Math.atan2(h[1] - h[0], hl*1.72)*.92 - .045*squat*Math.sign(this.v), tr = Math.atan2(h[3] - h[2], hb*1.8)*.62 + clamp(this.yaw*this.v*.045, -.16, .16) + (this.lean || 0);
-    const k1 = 26/Math.sqrt(S.mass/900), before = this.vy; this.vy += ((ty - this.y)*k1 - this.vy*5.2)*dt; this.y += this.vy*dt; this.vp += ((tp - this.pitch)*24 - this.vp*4.6)*dt; this.pitch += this.vp*dt; this.vr += ((tr - this.roll)*17 - this.vr*2.6)*dt; this.roll += this.vr*dt;
+    // a crest under the middle lifts her: the more of the side is under water, the harder. Without this a steep sea stands over the edge
+    let over = 0; for (const u of [-.55, 0, .55]) for (const s of [-1, 1]) { const a = s*hb*.9, c = u*hl; over = Math.max(over, lv + W.at(this.x + rx*a + fx*c, this.z + rz*a + fz*c, calm, ...sh)[0] - (this.y + a*Math.sin(this.roll) - c*Math.sin(this.pitch))); } const wet = Math.max(0, over - this.spec.hull[2]*.34);
+    const k1 = 26/Math.sqrt(S.mass/900), before = this.vy; this.vy += ((ty - this.y)*k1 + wet*150 - this.vy*(5.2 + Math.min(9, wet*40)))*dt; this.y += this.vy*dt; this.vp += ((tp - this.pitch)*24 - this.vp*4.6)*dt; this.pitch += this.vp*dt; this.vr += ((tr - this.roll)*17 - this.vr*2.6)*dt; this.roll += this.vr*dt;
     const hit = (h[0] + lv) - (this.y + Math.sin(-this.pitch)*hl*.86); if (hit > .16 && this.v > 3) this.slam = Math.max(this.slam, clamp((hit - .16)*this.v*.32, 0, 1));
     // push, drag, rudder. A heavy catch makes everything slower
     const heavy = 1 + .55*this.load; this.long += ((T0(inp) > .85 && Math.abs(this.rudder) < .45 && w.depth(this.x, this.z) > 1.4 ? 1 : 0) - this.long)*dt*(T0(inp) > .85 && Math.abs(this.rudder) < .45 ? .22 : .8); const top = S.top*(1 + PACE*this.long)/(1 + .16*this.load),  dep = w.depth(this.x, this.z), bow = w.depth(this.x + fx*hl*.8, this.z + fz*hl*.8), stern = w.depth(this.x - fx*hl*.8, this.z - fz*hl*.8), need = S.draught*(1 + .2*this.load); const T = this.throttle; const pull = S.pull/heavy; let a = T > 0 ? pull*T : pull*.55*T; a += pull*.55*this.long*Math.max(0, T); a -= pull*(1 + .55*this.long)*this.v*Math.abs(this.v)/(top*top); a -= (gx*fx + gz*fz)*G*.55; const air = [wind[0] - this.v*fx, wind[1] - this.v*fz]; a += (air[0]*fx + air[1]*fz)*.006*S.sail; a -= .035*Math.abs(this.yaw)*this.v;

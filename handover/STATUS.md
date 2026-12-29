@@ -1,10 +1,10 @@
 # Status
 
-Done: milestones 1 to 7. Sixteen old fish, four for each water, each with a name in two languages, a mark on its skin and two second winds. The fish book tells where, when and with what. Menu and instructions in Bangla, three text sizes.
-Speed: AMD Radeon built into a Ryzen 5 5600G, 1600x900, medium: 14.8 ms at Reserve Bazar, 15.5 ms at Mohipur, 13.6 ms on open water. First load 10.6 MB. Mohipur in a closed week needs 71 draw calls, 11 over the budget.
-Next: milestone 8.
+Done: milestones 1 to 8. `test.mjs` (42 checks of the rules) and `play.mjs` (28 checks with real keys) read `docs/` and pass.
+Speed: AMD Radeon built into a Ryzen 5 5600G, 1600x900, medium: 14.4 ms at Reserve Bazar, 15.7 ms at Mohipur, 16.2 ms at worst on the open sea; the slowest 5 % take up to 34 ms. Up to 60 draw calls, 62 at Mohipur in a closed week (2 over). First load 10.7 MB to the title, 11.0 MB with what follows quietly; each further water up to 1.9 MB.
+Long runs: 55 minutes at the keys by a program, in all four waters: no error, 60 frames a second, memory flat.
+Next: the owner's ten minutes. Then a Mac, a real phone, a real gamepad and a weaker laptop: none of them was tried.
 Needs a native reader: all of `docs/ui/words.js`. What people say at the landings is not in Bangla yet.
-Changed: sheets, models and heights are packed (`handover/tools/pack.mjs`, `docs/src/unpack.js`), value for value the same. 30 MB became 14 MB. Far houses are a light copy.
-Changed: the flags of the lake and of Cox's Bazar have new colours, because the old ones looked like the flags of Andalusia and the Netherlands.
-Changed: the camera moves aside for the pause and settings panels, because they covered the boat on a phone.
-Not tried: a real phone, a real gamepad. Not pushed: there is no GitHub repository for this game yet.
+Changed: sheets, models and heights are packed (`handover/tools/pack.mjs`, `docs/src/unpack.js`), value for value the same. Far houses are a light copy. The flags of the lake and of Cox's Bazar have new colours: the old ones looked like Andalusia and the Netherlands.
+Changed: the camera moves aside for panels and walks round a boat that hides yours. The sea rises before the rain comes. Boats float higher, because storm waves stood over the edge.
+Not pushed: there is no GitHub repository for this game yet.
