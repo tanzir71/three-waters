@@ -186,7 +186,7 @@ export const propF = /* glsl */`
 in vec3 wp, op, nr, on; in vec4 vc, mt; in vec2 tuv; in vec4 ic; out vec4 frag; uniform sampler2D thatchT, plasterT, barkT, gC, signT; uniform vec3 mC;
 vec3 tri(sampler2D t, vec3 p, vec3 w){ return texture(t, p.zy).rgb*w.x + texture(t, p.xz).rgb*w.y + texture(t, p.xy).rgb*w.z; }
 /* what a person wears comes from the person: ic is the colour of the shirt, and the rest is worked out from it */
-vec3 worn(vec3 c, float g, vec3 d){ if(g < .55 || g > .76) return c*d; if(g < .62) return d; if(g < .66){ vec3 q = d.brg; return mix(vec3(dot(q, vec3(.3, .5, .2))), q, .42)*.62 + vec3(.05, .045, .04); } if(g < .70) return mix(d.gbr, vec3(.86, .76, .58), .62); return c*(.74 + .55*fract(d.r*7.3 + d.g*3.1)); }
+vec3 worn(vec3 c, float g, vec3 d){ if(g > .325 && g < .335) return c; if(g < .55 || g > .76) return c*d; if(g < .62) return d; if(g < .66){ vec3 q = d.brg; return mix(vec3(dot(q, vec3(.3, .5, .2))), q, .42)*.62 + vec3(.05, .045, .04); } if(g < .70) return mix(d.gbr, vec3(.86, .76, .58), .62); return c*(.74 + .55*fract(d.r*7.3 + d.g*3.1)); }
 void main(){ if(mirrored > .5 && wp.y < mirrorY + .02) discard; vec3 n = normalize(nr), v = normalize(eye - wp); float d2 = distance(wp, eye); if(dot(n, v) < 0.) n = -n; float g = mt.a; vec3 c = worn(vc.rgb, g, ic.rgb);
 #ifdef SIGN
   c = texture(signT, tuv).rgb;
