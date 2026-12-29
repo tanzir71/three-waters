@@ -51,13 +51,13 @@ If the next sheet is late, the boat goes slowly in the haze. It never stops for 
 
 Measured on routes between places, as seconds until something new comes into view:
 
-| Water | Half of the gaps are under | Nine of ten are under |
-|---|---|---|
-| Lake | 25 s | 108 s |
-| Kuakata | 12 s | 133 s |
-| Chars | 18 s | 28 s |
-| Cox's Bazar | 70 s | 102 s |
+| Water | Half of the way is under | Nine tenths are under | Longest |
+|---|---|---|---|
+| Lake | 10 s | 28 s | 44 s |
+| Kuakata | 10 s | 38 s | 64 s |
+| Chars | 10 s | 20 s | 24 s |
+| Cox's Bazar | 12 s | 32 s | 89 s |
 
-Aim for a minute. Kuakata's open sea and the way along the long beach need more: a float with a flag, a sleeping boat, dolphins far away, a line of dry racks.
+Measured again after milestone 4, at 10 m/s, on every way between two places. Before it, Kuakata's open sea had holes of three minutes. What fills them is in `docs/src/shore.js`, `sights`: floats with a flag, sleeping boats, racks, beached boats, buffalo, people pulling a net. Animals are in `docs/src/wild.js`.
 
 **Do not** fill the map with marks. The map shows places you know, grounds you have seen, and one old fish. Everything else is found by looking up.

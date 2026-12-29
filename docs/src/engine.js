@@ -11,7 +11,7 @@ export const PRESETS = {
   low: { houses: 480, scale: .62, mirror: [448, 252], msaa: 0, taps: 6, near: 22, bush: 36, cards: 520, cover: .4, rain: 2500, sun: 1024 } };
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, DS = THREE.DoubleSide, BLEND = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 const BARK = { bamboo: [.40, .47, .22], areca: [.46, .44, .38], coconut: [.42, .38, .33], banana: [.42, .47, .25], euphorbia: [.27, .37, .20], lobelia: [.40, .46, .30], eucalyptus: [.62, .56, .48], fever: [.50, .50, .30], acacia: [.27, .22, .18], prosopis: [.30, .25, .21], teak: [.50, .44, .37] };
-const REACH = { floats: 260, stone: 300, geobags: 300, rack: 420, basket: 120, umbrella: 420, stump: 420, roots: 200, rail: 260, reeds: 130, pots: 110, logs: 160, mooring: 160, netheap: 120, netpoles: 220, steps: 160, washing: 200, crate: 120, floorfish: 120, icepile: 120, scales: 140, mat: 180, bench: 140, chair: 170, notice: 240 };
+const REACH = { floats: 260, stone: 300, geobags: 300, rack: 420, basket: 120, umbrella: 420, stump: 420, roots: 200, rail: 260, reeds: 130, pots: 110, logs: 160, mooring: 160, netheap: 120, netpoles: 220, steps: 160, washing: 200, crate: 120, floorfish: 120, icepile: 120, scales: 140, mat: 180, bench: 140, chair: 170, notice: 240, flagfloat: 460, buffalo: 300, egret: 170 };
 const BOAT = new Set(['dingi', 'bara', 'nouka', 'moon', 'sampan', 'trawler']);
 /** Past this the houses are drawn as their light copies, 40 triangles instead of 1800 */
 const FAR = { hill_hut: 125, tin_house: 125, patched: 125, thatched: 125 };
@@ -19,7 +19,7 @@ const CARDCAP = 15000;
 /** The boats that lie and sail on each water. The others are not fetched for it. */
 const HERE = { lake: ['dingi', 'bara'], coxs: ['dingi', 'sampan', 'nouka', 'moon', 'trawler', 'bara'], chars: ['dingi', 'nouka', 'sampan', 'trawler', 'moon', 'bara'], kuakata: ['dingi', 'nouka', 'sampan', 'trawler', 'moon', 'bara'] };
 /** The poses that many people take at once: who, then the pose. One draw each, and only when somebody near takes it */
-const MANY = ['m_wait', 'f_wait', 'm_talk', 'f_talk', 'm_hips', 'f_hips', 'm_carry', 'f_carry', 'f_basket', 'm_basket', 'm_call', 'f_call', 'm_mend', 'f_mend', 'm_rest', 'f_rest', 'f_bend', 'm_bend', 'm_ice', 'm_pull', 'm_sit', 'f_sit', 'm_stand', 'f_stand', 'm_hold', 'f_hold', 'm_haul', 'f_haul', 'm_greet', 'f_greet'];
+const MANY = ['m_wait', 'f_wait', 'm_talk', 'f_talk', 'm_hips', 'f_hips', 'm_carry', 'f_carry', 'f_basket', 'm_basket', 'm_call', 'f_call', 'm_mend', 'f_mend', 'm_rest', 'f_rest', 'f_bend', 'm_bend', 'm_ice', 'm_pull', 'm_sit', 'f_sit', 'm_stand', 'f_stand', 'm_hold', 'f_hold', 'm_haul', 'f_haul', 'm_greet', 'f_greet', 'm_hail', 'f_hail'];
 
 export class Engine {
   constructor(canvas, w, h, preset = 'high', keep = true) { this.still = keep;

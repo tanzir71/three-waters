@@ -62,14 +62,16 @@ def flagfloat(V):    # a net's end far out: two oil cans and a flag on a bamboo
 # ------------------------------------------------------------------ animals. No fur, no feathers: shape, colour, and the way they stand
 def legs(V, L, col, r=.022, foot='#2a211b'):
     for x, y, z0, k in L: V.add(tube([(x, y, z0), (x, y+.04*k, z0*.52), (x, y-.03*k, z0*.10), (x, y, 0)], lambda t: r*(1.9-1.2*min(1, t*1.7)), 7, smooth=3), col, 'fur', 'body', 180); V.add(ball((x, y+.012, .02), (r*.95, r*1.4, .03), (8, 6)), foot, 'fur')
-def deer(V):         # chital: spots, white below. Head up, looking
+def deer(V, horns=True):  # chital: spots, white below. Head up, looking
     c = '#a8703f'; P = [((0, -.46, .80), .10), ((0, -.40, .82), .165), ((0, -.15, .83), .175), ((0, .15, .80), .17), ((0, .36, .84), .15), ((0, .48, .96), .105), ((0, .56, 1.10), .075), ((0, .62, 1.22), .062)]
     n = 14; V.add(loft([[Vector((math.cos(q)*r*.78, p[1]+(0 if i < 5 else -math.sin(q)*r*.6), p[2]+math.sin(q)*r*(1 if i < 5 else .75))) for q in [2*math.pi*k/n for k in range(n)]] for i, (p, r) in enumerate(P)], closed=True, cap=True), c, 'fur', 'body', 180); V.add(warp(ball((0, 0, 0), (.13, .36, .09), (14, 8)), lambda x, y, z: (x, y-.04, z+.71)), '#e4d6bd', 'fur', 'body', 180)
     V.add(tube([(0, .60, 1.26), (0, .70, 1.27), (0, .84, 1.21), (0, .90, 1.19)], lambda t: .072*(1-.55*t), 10, smooth=3), c, 'fur', 'body', 180); V.add(ball((0, .905, 1.19), (.026, .022, .022), (8, 6)), '#241a14', 'fur')
     for s in (-1, 1): V.add(poly([(s*.05, .60, 1.30), (s*.17, .57, 1.38), (s*.15, .60, 1.29)], .02, (0, 1, 0)), '#8f5e36', 'fur'); V.add(ball((s*.058, .72, 1.29), (.012, .016, .014), (8, 6)), '#17110d', 'skin')
-    for s in (-1, 1): V.add(tube([(s*.04, .60, 1.32), (s*.11, .54, 1.52), (s*.24, .48, 1.74), (s*.23, .54, 1.96)], lambda t: .017*(1-.6*t), 6, smooth=4), '#7a5f45', 'fur'); V.add(tube([(s*.09, .55, 1.47), (s*.10, .66, 1.58)], .009, 5), '#7a5f45', 'fur'); V.add(tube([(s*.24, .48, 1.75), (s*.31, .42, 1.88)], .009, 5), '#7a5f45', 'fur')
+    if horns:
+     for s in (-1, 1): V.add(tube([(s*.04, .60, 1.32), (s*.11, .54, 1.52), (s*.24, .48, 1.74), (s*.23, .54, 1.96)], lambda t: .017*(1-.6*t), 6, smooth=4), '#7a5f45', 'fur'); V.add(tube([(s*.09, .55, 1.47), (s*.10, .66, 1.58)], .009, 5), '#7a5f45', 'fur'); V.add(tube([(s*.24, .48, 1.75), (s*.31, .42, 1.88)], .009, 5), '#7a5f45', 'fur')
     legs(V, [(-.08, .34, .74, 1), (.08, .28, .74, 1), (-.09, -.36, .76, -1), (.09, -.42, .76, -1)], c); V.add(tube([(0, -.50, .86), (0, -.58, .74), (0, -.58, .62)], .024, 6, smooth=3), '#d9c8a8', 'fur')
     for i in range(46): y = U(-.42, .34); s = 1 if i % 2 else -1; a = U(-.35, .95); r = .172; V.add(ball((s*math.cos(a)*r*.80, y, .825+math.sin(a)*r), (.011, .015, .013), (6, 4)), '#eadcc0', 'fur')
+def hind(V): deer(V, False)
 def doe(V):          # head down, eating
     c = '#ab7748'; P = [((0, -.42, .74), .09), ((0, -.36, .76), .15), ((0, -.12, .77), .16), ((0, .14, .74), .152), ((0, .33, .72), .13), ((0, .46, .60), .085), ((0, .58, .42), .062), ((0, .66, .27), .052)]
     n = 14; V.add(loft([[Vector((math.cos(q)*r*.78, p[1]+(0 if i < 5 else math.sin(q)*r*.6), p[2]+math.sin(q)*r*(1 if i < 5 else .75))) for q in [2*math.pi*k/n for k in range(n)]] for i, (p, r) in enumerate(P)], closed=True, cap=True), c, 'fur', 'body', 180); V.add(warp(ball((0, 0, 0), (.12, .32, .08), (14, 8)), lambda x, y, z: (x, y-.04, z+.66)), '#e4d6bd', 'fur', 'body', 180)
@@ -164,6 +166,6 @@ def patched_far(V):
 def thatched_far(V):
     box5(V, 4.2, 3.2, 0, 1.97, ('#a98e5c',)*4, 'thatch'); plate(V, ((-.6, 1.64, .2), (.6, 1.64, .2), (.6, 1.64, 1.85), (-.6, 1.64, 1.85)), '#3a2e22', 'plank'); R4 = lambda a, b, z: [(-a, -b, z), (a, -b, z), (a, b, z), (-a, b, z)]
     for p, q in ((R4(2.9, 2.3, 1.55), R4(1.9, 1.3, 2.7)), (R4(1.9, 1.3, 2.7), R4(1.25, .1, 3.36))): [plate(V, (p[i], p[(i+1) % 4], q[(i+1) % 4], q[i]), C('#8c7444', .92+.06*(i % 2)), 'thatch') for i in range(4)]
-ALL = {f.__name__: f for f in (crate, floorfish, icepile, netheap, netpoles, pots, scales, mat, bench, washing, reeds, steps, mooring, logs, notice, patched, thatched, flagfloat, deer, doe, crab, egret, egret_down, dolphin, turtle, buffalo, x_roof, x_lamp, x_radio, x_flag, x_icebox, p_eye, p_bird, p_fish, p_rope, p_lamp, p_shell, p_net, p_star, chair, hill_hut_far, tin_house_far, patched_far, thatched_far)}
+ALL = {f.__name__: f for f in (crate, floorfish, icepile, netheap, netpoles, pots, scales, mat, bench, washing, reeds, steps, mooring, logs, notice, patched, thatched, flagfloat, deer, hind, doe, crab, egret, egret_down, dolphin, turtle, buffalo, x_roof, x_lamp, x_radio, x_flag, x_icebox, p_eye, p_bird, p_fish, p_rope, p_lamp, p_shell, p_net, p_star, chair, hill_hut_far, tin_house_far, patched_far, thatched_far)}
 ALL['basket'] = lambda V: basket(V, (0, 0, 0), .22, .20)
 for _n in SPOT: ALL['eyes_'+_n] = eyes(_n); ALL['words_'+_n] = words(_n)

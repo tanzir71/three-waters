@@ -6,7 +6,7 @@ export const RING = { lake: [1500, 1300, 6], coxs: [1500, 1500, 7], chars: [1100
 export const WIDE = [0, 0, 380, 640, 800, 960, 1060, 1060, 1000, 880, 520, 0];
 export const LIGHT = { inn: 25, out: 90, stay: 20, turn: 3 };
 export const at = (id, seed, t) => { const [a, b, v] = RING[id], u = ((seed*.618034 + id.length*.37) % 1)*6.2832 + t*v/((a + b)*.5), k = 1 + .16*Math.sin(u*3 + seed); return [Math.cos(u)*a*k, Math.sin(u)*b*k]; };
-export class Shower { constructor(id, seed, month) { this.set(id, seed, month); this.wet = false; this.k = 0; this.since = 99; }
+export class Shower { constructor(id, seed, month) { this.set(id, seed, month); this.wet = false; this.k = 0; this.drops = 0; this.since = 99; }
   set(id, seed, month) { this.id = id; this.seed = seed; this.r = WIDE[month - 1]; this.month = month; }
   /** metres to the edge, negative inside */
   gap(x, z, t) { if (!this.r) return 1e6; const [a, b] = at(this.id, this.seed, t); return Math.hypot(x - a, z - b) - this.r; }

@@ -596,6 +596,9 @@
   "deer": {
    "triangles": 3836
   },
+  "hind": {
+   "triangles": 3468
+  },
   "doe": {
    "triangles": 2868
   },
