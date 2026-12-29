@@ -1,20 +1,21 @@
-// How a boat moves. No physics library: one hull, six numbers, 120 steps a second.
+// How a boat moves. No physics library: one hull, six numbers, at least 120 steps a second.
 // The one thing this boat is known for: it has no brakes and it rides the waves. You steer with speed, let go early, and lean on the rudder.
 import { ss, clamp, mix, solidsNear } from './world.js';
 const STEP = 1/120, G = 9.81;
 /** The long pace: after a few seconds of full gas in a straight line she runs PACE faster. It makes ten kilometres of water a pleasure. Fishing, landings and corners never see it. */
 export const PACE = .55; const T0 = (i) => i.gas || 0;
 export class Boat {
-  constructor(spec) { this.use(spec); Object.assign(this, { x: 0, z: 0, y: 0, heading: 0, v: 0, side: 0, yaw: 0, pitch: 0, roll: 0, rudder: 0, throttle: 0, vy: 0, vp: 0, vr: 0, spin: 0, rpm: .16, aground: 0, slam: 0, bump: 0, load: 0, long: 0, held: 0, freeing: null, t: 0, acc: 0 }); }
+  constructor(spec) { this.use(spec); Object.assign(this, { x: 0, z: 0, y: 0, heading: 0, v: 0, side: 0, yaw: 0, pitch: 0, roll: 0, rudder: 0, throttle: 0, vy: 0, vp: 0, vr: 0, spin: 0, rpm: .16, aground: 0, slam: 0, bump: 0, load: 0, long: 0, held: 0, freeing: null, t: 0, acc: 0, run: 0 }); }
   use(spec) { this.spec = spec; }
   put(x, z, heading, world, waves) { Object.assign(this, { x, z, heading, v: 0, side: 0, yaw: 0, vy: 0, vp: 0, vr: 0, pitch: 0, roll: 0, rudder: 0, aground: 0, long: 0, held: 0, freeing: null }); this.y = world.level(x, z); }
   /** inp: gas -1..1, turn -1..1 (right is +). wind: [x, z] metres a second. sh: added to a place before waves are looked up */
-  step(dt, inp, world, waves, wind = [0, 0], sh = [0, 0]) { this.acc = Math.min(.1, this.acc + dt); this.slam *= Math.exp(-dt*4); this.bump *= Math.exp(-dt*3); while (this.acc >= STEP) { this.acc -= STEP; this.tick(STEP, inp, world, waves, wind, sh); } }
+  step(dt, inp, world, waves, wind = [0, 0], sh = [0, 0]) { this.acc = Math.min(.1, this.acc + dt); this.slam *= Math.exp(-dt*4); this.bump *= Math.exp(-dt*3); const n = Math.max(1, Math.ceil(this.acc/STEP - .05)), h = this.acc/n; this.acc = 0; for (let i = 0; i < n; i++) this.tick(h, inp, world, waves, wind, sh); }   // the steps of a frame always add up to that frame: with a fixed step she moved half as far in one picture and one and a half times as far in the next
   tick(dt, inp, w, W, wind, sh) { const S = this.spec, [hb, hl] = S.hull; this.t += dt; const fx = Math.sin(this.heading), fz = Math.cos(this.heading), rx = -fz, rz = fx;      // right of a boat that faces +z is -x
     this.throttle += clamp((inp.gas || 0) - this.throttle, -dt*1.4, dt*1.1); this.rudder += clamp((inp.turn || 0) - this.rudder, -dt*2.6, dt*2.6); const lv = w.level(this.x, this.z), calm = W.calm(w, this.x, this.z);
     // the water under five points of the hull
     const P = [[0, hl*.86], [0, -hl*.86], [hb*.9, 0], [-hb*.9, 0], [0, 0]], h = []; let gx = 0, gz = 0; for (const [a, b] of P) { const q = W.at(this.x + rx*a + fx*b, this.z + rz*a + fz*b, calm, ...sh); h.push(q[0]); gx += q[1]/5; gz += q[2]/5; }
-    const len = this.spec.hull[1], ty = lv + (h[0] + h[1] + h[2] + h[3] + h[4]*2)/6 - this.load*.10*S.draught, squat = ss(2, S.top, Math.abs(this.v)), tp = Math.atan2(h[1] - h[0], hl*1.72)*.92 - .045*squat*Math.sign(this.v), tr = Math.atan2(h[3] - h[2], hb*1.8)*.62 + clamp(this.yaw*this.v*.045, -.16, .16) + (this.lean || 0);
+    // at speed the bow lifts, gas lifts it more, and she patters over the small waves: faster water, quicker beat
+    this.run += this.v*dt; const squat = ss(1, S.top*.9, Math.abs(this.v)), light = clamp(Math.sqrt(700/S.mass), .3, 1.2), beat = Math.sin(this.run*.9) + .5*Math.sin(this.run*1.47 + 1.3); const ty = lv + (h[0] + h[1] + h[2] + h[3] + h[4]*2)/6 - this.load*.10*S.draught + (.05 + .016*beat*light)*squat, tp = Math.atan2(h[1] - h[0], hl*1.72)*.92 - .050*squat*Math.sign(this.v) - .030*this.throttle*light + .024*beat*light*squat, tr = Math.atan2(h[3] - h[2], hb*1.8)*.62 + clamp(this.yaw*this.v*.045, -.16, .16) + (this.lean || 0);
     // a crest under the middle lifts her: the more of the side is under water, the harder. Without this a steep sea stands over the edge
     let over = 0; for (const u of [-.55, 0, .55]) for (const s of [-1, 1]) { const a = s*hb*.9, c = u*hl; over = Math.max(over, lv + W.at(this.x + rx*a + fx*c, this.z + rz*a + fz*c, calm, ...sh)[0] - (this.y + a*Math.sin(this.roll) - c*Math.sin(this.pitch))); } const wet = Math.max(0, over - this.spec.hull[2]*.34);
     const k1 = 26/Math.sqrt(S.mass/900), before = this.vy; this.vy += ((ty - this.y)*k1 + wet*150 - this.vy*(5.2 + Math.min(9, wet*40)))*dt; this.y += this.vy*dt; this.vp += ((tp - this.pitch)*24 - this.vp*4.6)*dt; this.pitch += this.vp*dt; this.vr += ((tr - this.roll)*17 - this.vr*2.6)*dt; this.roll += this.vr*dt;
