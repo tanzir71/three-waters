@@ -50,10 +50,10 @@ Saved: the week, money, boats and gear, fish in the ice, orders and job, the map
 | Traffic, crews, contests, finds, showers, seasons, old fish | Runs |
 | Saves | Runs |
 | Mouse on buttons | Runs |
-| Paint, prow pieces, flags, words on the bow | Saved and found, not shown on the boat |
-| Extras: roof keeps rain off | Works. None of the extras is seen on the boat |
-| Runs against the clock | Routes only |
-| Phone, gamepad | Phone screens drawn, no controls |
-| People at landings with things to say | Lines in jobs only |
+| Paint, prow pieces, flags, words on the bow | Runs. `sim/paint.js` decides, `skin.js` draws |
+| Extras: roof keeps rain off | Runs, and all five are seen on the boat |
+| Runs against the clock | Runs |
+| Phone, gamepad | Runs |
+| People at landings with things to say | Runs. `sim/buyers.js` |
 | Lake level through the year | Planned |
 | Text size, language | Shown in settings, do nothing yet |

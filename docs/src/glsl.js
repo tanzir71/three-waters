@@ -158,9 +158,16 @@ void main(){ op = position; on = normal; vc = color; mt = _mat; tuv = uv;
  wp = (M*vec4(p, 1.)).xyz; nr = normalize(mat3(M)*nn); gl_Position = projectionMatrix*viewMatrix*vec4(wp, 1.); }`;
 /** Boats and the people in them. mat.a: .04 thatch, .16 planks, .12 tar, .34 flag, .36 net. A wet, green band at the waterline, salt above it. */
 export const boatF = /* glsl */`
-in vec3 wp, op, nr, on; in vec4 vc, mt; in vec2 tuv; out vec4 frag; uniform float grime, lampOn; uniform vec3 mudCol, tA; uniform sampler2D thatchT, barkT; uniform float keyed;
+in vec3 wp, op, nr, on; in vec4 vc, mt; in vec2 tuv; out vec4 frag; uniform float grime, lampOn; uniform vec3 mudCol, tA; uniform sampler2D thatchT, barkT; uniform float keyed; uniform vec4 lampP;
+#ifdef WORDS
+uniform sampler2D wordsT; uniform vec3 inkC;
+#endif
 vec3 tri(sampler2D t, vec3 p, vec3 w){ return texture(t, p.zy).rgb*w.x + texture(t, p.xz).rgb*w.y + texture(t, p.xy).rgb*w.z; }
-void main(){ if(mirrored > .5 && wp.y < mirrorY - .05) discard; vec3 n = normalize(nr), v = normalize(eye - wp); if(dot(n, v) < 0.) n = -n; float d = distance(wp, eye); vec3 c = vc.rgb; float ro = mt.r, me = mt.g, coat = mt.b, g = mt.a; vec3 lp = (carInv*vec4(wp, 1.)).xyz; float h = lp.y; bool cloth = ro > .9 || (g > .30 && g < .40);
+void main(){ if(mirrored > .5 && wp.y < mirrorY - .05) discard; vec3 n = normalize(nr), v = normalize(eye - wp); if(dot(n, v) < 0.) n = -n; float d = distance(wp, eye); vec3 c = vc.rgb;
+#ifdef WORDS
+  if(texture(wordsT, 1. - tuv).a < .45) discard; c = inkC;
+#endif
+  float ro = mt.r, me = mt.g, coat = mt.b, g = mt.a; vec3 lp = (carInv*vec4(wp, 1.)).xyz; float h = lp.y; bool cloth = ro > .9 || (g > .30 && g < .40);
   vec3 w = pow(abs(on), vec3(4.)); w /= w.x + w.y + w.z; float a = N2(lp.xz*2.3 + lp.y*3.), b = N(lp.xz*9. + lp.y*13.), f = N(lp.zy*31. + lp.x*17.);
   if(g > .02 && g < .06) c *= mix(vec3(1.), tri(thatchT, op*.9, w)/vec3(.33, .313, .286), .9);
   else if(g > .10 && g < .20){ vec3 t = tri(barkT, op.yxz*vec3(1.6, 1.6, .22), w.yxz)/vec3(.258, .21, .166); c *= mix(vec3(1.), t, g < .14 ? .35 : .75); c *= .86 + .28*N(vec2(lp.z*.6, lp.x*21. + lp.y*27.)); }
@@ -172,6 +179,8 @@ void main(){ if(mirrored > .5 && wp.y < mirrorY - .05) discard; vec3 n = normali
   float ao = vc.a; float k; vec3 l = light(c, wp, n, max(0., h)*.25, mix(ao, 1., .14), g > .30 && g < .35 ? .8 : 0., k); vec3 R = reflect(-v, n); vec3 env = skyAt(vec3(R.x, abs(R.y) + .02, R.z), 1. + ro*6.5); env = mix(env, hazeFar*vec3(.55, .62, .66), ss(.05, -.15, R.y)*.8);
   float nv = sat(dot(n, v)), fr = pow(1. - nv, 5.); float F = mix(.03, .70, me) + (1. - me)*coat*(.03 + .55*fr) + (1. - me)*.10*fr*(1. - ro); l = mix(l, l*.35, me*.9); l += env*F*mix(vec3(1.), c*1.35 + .12, me)*(.25 + .75*ao)*(cloth ? .4 : 1.);
   vec3 H = normalize(v + sunDir); float gl = mix(420., 9., sqrt(ro)); l += sunCol*k*pow(sat(dot(n, H)), gl)*(gl + 8.)/70.*(.05 + .7*coat + me*.7)*(cloth ? .1 : 1.)*sat(dot(n, sunDir)*4.)*ao;
+  /* the lamp on your boat: warm on everything near it, and bright itself. Low by day, strong in the rain */
+  float lit = lampP.w*mix(.22, 1., lampOn); if(lit > 0.){ vec3 q = lampP.xyz - lp; float r2 = dot(q, q); l += c*vec3(1.5, .88, .38)*lit*(.35 + .65*sat(dot(normalize(mat3(carInv)*n), normalize(q)) + .3))/(.35 + 1.6*r2); if(g > .20 && g < .30 && r2 < .06) l = mix(l, vec3(2.3, 1.55, .75), lit); }
   frag = vec4(mix(l, air(l, wp), .8), keyed); }`;
 export const propF = /* glsl */`
 in vec3 wp, op, nr, on; in vec4 vc, mt; in vec2 tuv; in vec4 ic; out vec4 frag; uniform sampler2D thatchT, plasterT, barkT, gC; uniform vec3 mC;

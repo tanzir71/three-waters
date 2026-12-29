@@ -1,0 +1,27 @@
+// What a skipper puts on a boat: paint, a carved piece for the prow, flags, two words on the bow. Nothing here makes the boat better, only yours. No graphics.
+import { FLAGS } from './places.js';
+/** main: the broad strip. trim: the narrow one. cap: the edge of the hull. No three of them together may look like a country, a party or a club */
+export const PAINTS = { sun: { name: 'Sun', bn: 'রোদ', main: '#dfa02d', trim: '#efe2c2', cap: '#8a4a2c' }, lake: { name: 'Lake', bn: 'হ্রদ', main: '#2f8f7b', trim: '#e6d9b6', cap: '#35586b' }, tide: { name: 'Tide', bn: 'জোয়ার', main: '#2c6c93', trim: '#dcb878', cap: '#5a3f2c' }, salt: { name: 'Salt', bn: 'লবণ', main: '#e2dbc8', trim: '#4a8795', cap: '#6d5a48' }, mango: { name: 'Mango', bn: 'আম', main: '#d8742a', trim: '#f0d28e', cap: '#6e3423' }, night: { name: 'Night', bn: 'রাত', main: '#24394f', trim: '#c49a45', cap: '#8f9ea6' }, tin: { name: 'Tin', bn: 'টিন', main: '#8d999b', trim: '#c25a3d', cap: '#3d484c' }, betel: { name: 'Betel leaf', bn: 'পান পাতা', main: '#5d7f3a', trim: '#e6d9ac', cap: '#c49a45' } };
+export const PROWS = { eye: { name: 'An eye', bn: 'চোখ' }, bird: { name: 'A bird', bn: 'পাখি' }, fish: { name: 'A fish', bn: 'মাছ' }, rope: { name: 'A coil of rope', bn: 'দড়ি' }, lamp: { name: 'A brass lamp', bn: 'পিতলের বাতি' }, shell: { name: 'A shell', bn: 'শঙ্খ' }, net: { name: 'A net float', bn: 'জালের ফ্লোট' }, star: { name: 'A star', bn: 'তারা' } };
+const FLAGNAME = { lake: 'Kaptai Lake', kuakata: 'Kuakata', chars: 'The chars', coxs: 'Cox’s Bazar' };
+/** two lists, and every pair of them is a good name for a boat, in both languages */
+export const FIRST = [['Little', 'ছোট'], ['Quiet', 'শান্ত'], ['Blue', 'নীল'], ['Early', 'ভোরের'], ['Golden', 'সোনালি'], ['Slow', 'ধীর'], ['New', 'নতুন'], ['Far', 'দূরের']], SECOND = [['Kingfisher', 'মাছরাঙা'], ['Tide', 'জোয়ার'], ['Morning', 'সকাল'], ['Monsoon', 'বর্ষা'], ['Moon', 'চাঁদ'], ['Hilsa', 'ইলিশ'], ['Wave', 'ঢেউ'], ['Bird', 'পাখি'], ['River', 'নদী'], ['Star', 'তারা']];
+/** the words are kept as "bn:2:0", so they can change language without changing meaning */
+export const read = (s) => { const m = /^(bn|en):(\d+):(\d+)$/.exec(s || ''); return m && FIRST[m[2]] && SECOND[m[3]] ? { l: m[1], a: +m[2], b: +m[3] } : null; };
+export const words = (s) => { const w = read(s), i = w?.l === 'bn' ? 1 : 0; return w ? FIRST[w.a][i] + ' ' + SECOND[w.b][i] : ''; };
+const step = (L, v, d) => L[(L.indexOf(v) + d + L.length*2) % L.length];
+/** the rows of the paint page: what it is, what is chosen now, which one of how many */
+export function rows(S) { const B = S.boats[S.boat], w = read(B.words), own = [...new Set(S.paints)].filter((k) => PAINTS[k]), pro = [...new Set(S.prows)].filter((k) => PROWS[k]), fl = S.flags.filter((k) => FLAGS[k]), at = (L, v) => `${L.indexOf(v) + 2} of ${L.length + 1}`, P = PAINTS[B.paint], all = B.flags.length > 1;
+  return [{ k: 'paint', name: 'Paint', value: P?.name || 'As she came', bn: P?.bn, show: P ? [P.main, P.trim, P.cap] : null, n: at(own, B.paint), say: own.length ? 'Tins of paint wash up on quiet shores. There are eight.' : 'No paint yet. Look for a tin on a quiet shore: something glints there.', can: own.length > 0 },
+    { k: 'prow', name: 'On the prow', value: PROWS[B.prow]?.name || 'Nothing', bn: PROWS[B.prow]?.bn, n: at(pro, B.prow), say: pro.length ? 'Somebody carved this. Nobody came back for it.' : 'No carved pieces yet. They wash up on quiet shores.', can: pro.length > 0 },
+    { k: 'flag', name: 'Flags', value: all ? 'All of them' : FLAGNAME[B.flags[0]] || 'None', show: !all && FLAGS[B.flags[0]] || null, n: `${all ? fl.length + 2 : fl.indexOf(B.flags[0]) + 2} of ${fl.length > 1 ? fl.length + 2 : fl.length + 1}`, say: fl.length ? 'Each water gives you its flag for your first job there.' : 'Do one job on a water and you may fly its flag.', can: fl.length > 0 },
+    { k: 'a', name: 'First word', value: w ? FIRST[w.a][w.l === 'bn' ? 1 : 0] : 'No words', bn: words(B.words), n: `${w ? w.a + 2 : 1} of ${FIRST.length + 1}`, say: 'Two words on the bow, both sides.', can: true },
+    { k: 'b', name: 'Second word', value: w ? SECOND[w.b][w.l === 'bn' ? 1 : 0] : 'No words', bn: words(B.words), n: w ? `${w.b + 1} of ${SECOND.length}` : '', say: 'Two words on the bow, both sides.', can: true },
+    { k: 'l', name: 'Letters', value: (w?.l || 'bn') === 'bn' ? 'বাংলা' : 'English', bn: words(B.words), n: '', say: 'The same name, in Bangla or in English.', can: !!w }]; }
+/** one step to the next choice of a row. Gives false when there is nothing to choose from */
+export function change(S, k, d = 1) { const B = S.boats[S.boat], w = read(B.words), had = JSON.stringify([B.paint, B.prow, B.flags, B.words]), none = (L) => [null, ...new Set(L)];
+  if (k === 'paint') B.paint = step(none(S.paints), B.paint, d); else if (k === 'prow') B.prow = step(none(S.prows), B.prow, d);
+  else if (k === 'flag') { const L = ['', ...S.flags]; if (S.flags.length > 1) L.push(S.flags.join()); const v = step(L, L.includes(B.flags.join()) ? B.flags.join() : '', d); B.flags = v ? v.split(',') : []; }
+  else if (k === 'a') { const n = ((w ? w.a + 1 : 0) + d + FIRST.length + 1) % (FIRST.length + 1); B.words = n ? `${w?.l || 'bn'}:${n - 1}:${w?.b ?? 0}` : ''; }
+  else if (k === 'b') B.words = `${w?.l || 'bn'}:${w?.a ?? 0}:${w ? (w.b + d + SECOND.length) % SECOND.length : 0}`; else if (k === 'l' && w) B.words = `${w.l === 'bn' ? 'en' : 'bn'}:${w.a}:${w.b}`;
+  return JSON.stringify([B.paint, B.prow, B.flags, B.words]) !== had; }
