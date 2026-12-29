@@ -1,6 +1,6 @@
 // The camera. The whole boat is always in frame, and when a fish is on, the fish's side of the water too.
 import { clamp, ss, mix } from './world.js';
-export const VIEWS = { near: { back: 1, up: 1, fov: 52 }, far: { back: 1.55, up: 1.35, fov: 48 }, fight: { back: 1.10, up: 1.10, fov: 52, orbit: -.50, pan: .17 }, card: { back: 1.25, up: 1.0, fov: 46, pan: .10, orbit: .5 }, page: { back: 1.25, up: 1.05, fov: 46, pan: .30, orbit: .35 }, title: { back: 1.5, up: .75, fov: 44, pan: .24, orbit: 2.5 }, low: { back: 1.02, up: .52, fov: 56, pitch: .05 } };
+export const VIEWS = { near: { back: 1, up: 1, fov: 52 }, far: { back: 1.55, up: 1.35, fov: 48 }, fight: { back: 1.10, up: 1.10, fov: 52, orbit: -.50, pan: .17 }, card: { back: 1.38, up: 1.0, fov: 46, pan: .15, orbit: .62 }, page: { back: 1.25, up: 1.05, fov: 46, pan: .30, orbit: .35 }, title: { back: 1.5, up: .75, fov: 44, pan: .24, orbit: 2.5 }, low: { back: 1.02, up: .52, fov: 56, pitch: .05 } };
 const ZERO = { back: 1, up: 1, fov: 52, orbit: 0, pitch: 0, pan: 0, side: 0, level: 0 };
 export class Chase {
   constructor(cam) { this.c = cam; this.h = null; this.t = 0; this.shake = 1; this.turn = 0; this.tilt = 0; this.wide = 1; Object.assign(this, ZERO); }

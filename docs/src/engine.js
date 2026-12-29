@@ -127,7 +127,7 @@ export class Engine {
   /** sit, stand (at the tiller), cast, fight, haul, throw, hold */
   pose(name, who = this.who || 'm') { this.who = who; const v = this.V, at = { sit: 'helm', stand: 'helm', haul: 'haul', throw: 'haul' }[name] || 'cast', p = v.piv[at]; const c = this.crew = this.crews[who]; v.crew.geometry = c.geo; if (!v.poseName) v.crew.position.set(...p); v.spot = new V3(...p); v.poseName = name; }
   /** the person aboard moves from where they were to where the work is, and from pose to pose. p: a pose of people.js, turn: which way they face */
-  move(dt, p, turn) { const v = this.V, c = v.crew, k = 1 - Math.exp(-dt*7); c.position.lerp(v.spot, k); c.rotation.y += Math.atan2(Math.sin(turn - c.rotation.y), Math.cos(turn - c.rotation.y))*k; this.crew.step(dt, p); }
+  move(dt, p, turn, quick) { const v = this.V, c = v.crew, k = 1 - Math.exp(-dt*7); c.position.lerp(v.spot, k); c.rotation.y += Math.atan2(Math.sin(turn - c.rotation.y), Math.cos(turn - c.rotation.y))*k; this.crew.step(dt, p, quick); }
   /** where the boat is: x, y, z, heading, pitch, roll, rudder, spin */
   place(s) { const v = this.V, U = this.U; v.root.position.set(s.x, s.y, s.z); v.root.rotation.set(s.pitch, s.heading, s.roll, 'YXZ'); if (v.parts.rudder) v.parts.rudder.rotation.y = -s.rudder*.6; if (v.parts.prop) v.parts.prop.rotation.z = s.spin; v.root.updateMatrixWorld(true); U.carInv.value.copy(v.root.matrixWorld).invert(); U.carP.value.set(s.x, s.y + .4, s.z); U.hull.value.set(...s.spec.hull, s.spec.draught); U.wake.value.set(Math.max(0, s.v), this.V.piv.wl[1]*1.02, s.spec.hull[0], -s.yaw/Math.max(1.5, s.v)); U.wake2.value.set(Math.cos(s.heading), Math.sin(s.heading), 0, 0); }
 
