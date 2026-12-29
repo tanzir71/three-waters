@@ -33,10 +33,11 @@ float hullD(vec3 q){ float e = max(wlR.x - q.z, q.z - wlR.y); float x = abs(q.x)
 float contact(vec3 p){ vec3 q = (carInv*vec4(p, 1.)).xyz; float c = 1. - .62*exp(-max(0., hullD(q))*2.6)*ss(1.2, 0., q.y);
   for(int i = 0; i < nOth; i++){ vec4 o = oth4[i]; vec2 e = p.xz - o.xy; float z = o.w; if(dot(e, e) > z*z*1.4) continue; float sn = sin(o.z), cs = cos(o.z); e = vec2(e.x*cs - e.y*sn, e.x*sn + e.y*cs); float r = length(max(abs(e) - vec2(.12, .40)*z, 0.)); c *= 1. - .55*exp(-r*2.4); } return c; }
 
+uniform vec4 gapAt;   // x, z, radius, how much: the sun finds a gap in the cliff. Shuvolong fall lies in the shade of its own rock
 vec3 light(vec3 c, vec3 p, vec3 n, float up, float ao, float leaf, out float b){
-  float k = cover(p, up); b = beam(p); vec3 w = p + shift; float gap = N(w.xz*.11 + w.y*.06) - .5; vec3 v = normalize(p - eye);
+  float k = cover(p, up); b = beam(p); float open = gapAt.w > 0. ? gapAt.w*ss(gapAt.z, gapAt.z*.35, distance(p.xz, gapAt.xy) + 6.*(N(p.xz*.35 + p.y*.25) - .5)) : 0.; if(open > 0.){ b = max(b, open*solar*(.62 + .4*N(p.xz*.21 + p.y*.17 + T*.02))); k *= 1. - .7*open; } vec3 w = p + shift; float gap = N(w.xz*.11 + w.y*.06) - .5; vec3 v = normalize(p - eye);
   vec3 amb = skyCol*(1.10 - .74*k + .16*gap); amb.g *= 1. + .035*k; amb.b *= 1. + .05*k;            // shade leans green and blue
-  float nl = dot(n, sunDir); vec3 lit = c*amb*(.70 + .30*n.y)*ao;
+  float nl = dot(n, sunDir); nl = mix(nl, nl*.45 + .55, open); vec3 lit = c*amb*(.70 + .30*n.y)*ao;
   lit += b*sunCol*(c*(leaf > 0. ? .35 + .65*sat(nl*.5 + .5) : sat(nl*1.15 + .08))*.86 + .018*ao);
   lit += b*leaf*c*vec3(.95, .86, .22)*(.16 + .95*pow(sat(dot(v, sunDir)), 3.));                          // light through the leaf
   return lit;
@@ -98,7 +99,11 @@ export const plantV = /* glsl */`
 uniform highp sampler2D heightT; uniform float cell, side; float Hs(vec2 p){ return textureLod(heightT, ((p + side)/cell + .5)/1025., 0.).r; }
 #endif
 in vec4 color; in vec4 iP; in vec4 iR; out vec3 wp; out vec3 nr; out vec2 tuv; out vec4 vc; out vec3 iv; out float up; uniform float windK; uniform vec3 carP;
-void main(){ float a = iR.x*6.2832; mat2 R = mat2(cos(a), sin(a), -sin(a), cos(a)); vec3 p = position; p.xz = R*p.xz; p *= iP.w; vec3 n = normal; n.xz = R*n.xz; up = p.y; if(iR.w > 0.){ p.xz += R*vec2(0., 1.)*iR.w*p.y; p.y *= 1. - .28*iR.w; }   /* plants on the bank lean over the road */
+void main(){ float a = iR.x*6.2832; mat2 R = mat2(cos(a), sin(a), -sin(a), cos(a)); vec3 p = position;
+#ifdef BUSH
+  { float k = fract(iR.x*7.31); vec3 s = k < .36 ? vec3(1.) : k < .70 ? vec3(1.42, .70, 1.16) : vec3(.70, 1.42, .78); p *= s; p.x += (k > .70 ? .26 : 0.)*p.y; float lump = sin(p.x*2.3 + iR.x*40.)*sin(p.z*2.7 + iR.y*31.)*sin(p.y*2.1 + 1.); p *= 1. + .20*lump; }   /* three shapes from one: round, low and wide, tall and leaning. No two have the same lumps */
+#endif
+  p.xz = R*p.xz; p *= iP.w; vec3 n = normal; n.xz = R*n.xz; up = p.y; if(iR.w > 0.){ p.xz += R*vec2(0., 1.)*iR.w*p.y; p.y *= 1. - .28*iR.w; }   /* plants on the bank lean over the road */
   vec2 wq = iP.xz + shift.xz, wt = wq - vec2(3.1, 1.3)*T; float gust = .15 + .85*pow(.5 + .5*(.5*sin(dot(wt, vec2(.047, .021))) + .3*sin(dot(wt, vec2(-.031, .079)) + 2.) + .2*sin(dot(wt, vec2(.113, -.067)) + 4.)), 2.);
   float sw = color.g*windK*gust; p.xz += normalize(vec2(3.1, 1.3))*sw*(.10*up*.4 + .05*sin(T*(2.1 - .06*min(up, 20.)) + wq.x*.7 + up*.35)*min(up, 6.)*.5); p += color.b*sw*.035*sin(T*vec3(7.3, 8.1, 6.7) + position.yzx*5.3 + wq.x);
   wp = iP.xyz + p;
@@ -110,7 +115,11 @@ void main(){ float a = iR.x*6.2832; mat2 R = mat2(cos(a), sin(a), -sin(a), cos(a
 export const plantF = /* glsl */`
 in vec3 wp; in vec3 nr; in vec2 tuv; in vec4 vc; in vec3 iv; in float up; out vec4 frag; uniform sampler2D leafT, barkT; uniform vec3 barkCol, leafTint, tB; uniform vec2 fade; uniform float rooted; uniform vec3 carP;
 void main(){ if(mirrored > .5 && wp.y < mirrorY + .05) discard; float d = distance(wp, eye); float k = N(gl_FragCoord.xy*1.37 + 7.); if(mirrored < .5){ vec3 q = carP + vec3(0., .95, 0.) - eye; float s = dot(wp - eye, q)/dot(q, q); if(s < .86 && s > 0. && ss(1.25, .85, distance(wp, eye + q*s)/(.35 + 1.25*s)) > k) discard; }   /* nothing that grows may stand between you and the vehicle */ if(fade.y > 0. && ss(fade.x, fade.y, d) > k) discard; vec3 c; float leaf = step(.5, vc.b); vec3 n = normalize(nr); float sh = vc.r*1.275;
-  if(leaf > .5){ vec4 t = texture(leafT, tuv, -.5); if(t.a < mix(.46, .30, ss(8., 50., d))) discard; c = t.rgb*leafTint*sh*(.80 + .42*iv.x); c = mix(c, c*vec3(1.22, 1.04, .62), ss(.62, 1., vc.a*.6 + iv.y*.5)*.55); c = mix(vec3(lum(c)), c, .78); if(rooted > .5){ float f = ss(.0, .26, up); c = mix(tB*.62, c, .25 + .75*f)*(.72 + .28*f); n = vec3(0., 1., 0.); } if(dot(n, eye - wp) < 0.) n = normalize(mix(-n, n, .55)); }
+  if(leaf > .5){ vec4 t = texture(leafT, tuv, -.5); if(t.a < mix(.46, .30, ss(8., 50., d))) discard; c = t.rgb*leafTint*sh*(.80 + .42*iv.x);
+#ifdef BUSH
+  { float k = fract(iv.x*5.17 + iv.y*3.3); c *= k < .4 ? vec3(1.) : k < .72 ? vec3(1.20, 1.03, .74) : vec3(.70, .90, .80); }   /* fresh, olive, and a dark one */
+#endif
+ c = mix(c, c*vec3(1.22, 1.04, .62), ss(.62, 1., vc.a*.6 + iv.y*.5)*.55); c = mix(vec3(lum(c)), c, .78); if(rooted > .5){ float f = ss(.0, .26, up); c = mix(tB*.62, c, .25 + .75*f)*(.72 + .28*f); n = vec3(0., 1., 0.); } if(dot(n, eye - wp) < 0.) n = normalize(mix(-n, n, .55)); }
   else { vec3 t = texture(barkT, vec2(tuv.x*2., tuv.y*.55)).rgb/vec3(.258, .21, .166); c = barkCol*mix(vec3(1.), t, .75)*sh*(.8 + .3*iv.x); float m = ss(.45, .75, N((wp.xz + shift.xz)*2.3 + (wp.y + shift.y)*1.1))*wet; c = mix(c, c*vec3(.62, .84, .42), m*.55); }
   float b; vec3 l = light(c, wp, n, up*.8, 1., leaf, b); float f = pow(1. - abs(dot(normalize(eye - wp), n)), 3.); l += skyCol*f*wet*leaf*.055; frag = vec4(air(l, wp), 1.); }`;
 export const cardV = /* glsl */`
@@ -139,12 +148,14 @@ void main(){ op = position; on = normal; vc = color; mt = _mat; tuv = uv;
 #else
  mat4 M = modelMatrix;
 #endif
- vec3 p = position; if(_mat.a > .40 && _mat.a < .50){ float e = ss(.34, -.5, p.z); float f = wag.y - p.z*wag.z; p.x += wag.x*sin(f)*e + wag.w*(p.z*p.z*1.4 - .08); }   /* a fish swims: wag = how far, where in the stroke, waves along it, held bent */
+ vec3 p = position, nn = normal; if(_mat.a > .40 && _mat.a < .50){ float e = ss(.34, -.5, p.z); float f = wag.y - p.z*wag.z; p.x += wag.x*sin(f)*e + wag.w*(p.z*p.z*1.4 - .08); }   /* a fish swims: wag = how far, where in the stroke, waves along it, held bent */
  if(_mat.a > .32 && _mat.a < .35){ float u = uv.x, f = T*6.3 + M[3].x*.7 + M[3].z*.3; p.x += u*(.10*sin(f - u*6.5) + .05*sin(f*1.7 - u*11.))*windK; p.y -= u*u*.10*max(0., 1.4 - windK) - u*.03*sin(f*1.3 - u*5.); }   /* flags */
 #ifdef INST
  if(iC.w > 0.){ float f = M[3].x*.31 + M[3].z*.17; p.y += iC.w*(.05*sin(T*1.1 + f) + .03*sin(T*1.9 + f*3.)) + p.z*.012*iC.w*sin(T*1.3 + f*2.) + p.x*.03*iC.w*sin(T*1.6 + f); }   /* moored boats ride the water */
+	 bool man = _mat.a > .59 && _mat.a < .73; float who = M[3].x*1.3 + M[3].z*2.1; if(man){ float q = T*(3.4 + 1.4*fract(who*.37)) + who, b = ss(.2, 1.5, p.y); p += vec3(b*.016*sin(T*.9 + who), uv.x*sin(q), uv.y*sin(q + 1.2) + b*.012*sin(T*1.3 + who*1.7)); }   /* nobody stands quite still, and hands that work move */
+	 if(iC.w < 0.){ float L = -2.*iC.w, s = mod(T*1.05 + who*3., 2.*L + 1.6), go = s < L ? s : s < L + .8 ? L : s < 2.*L + .8 ? 2.*L + .8 - s : 0., a = 3.14159*(clamp((s - L)/.8, 0., 1.) + clamp((s - 2.*L - .8)/.8, 0., 1.)), on_ = (s < L || (s > L + .8 && s < 2.*L + .8)) ? 1. : 0.; if(man && p.y < .8) p.z *= mix(.3, cos(T*6.4 + who), on_); p.y += on_*.022*abs(sin(T*6.4 + who)); mat2 R = mat2(cos(a), -sin(a), sin(a), cos(a)); p.xz = R*p.xz; nn.xz = R*nn.xz; p.z += (go - .5*L)/length(M[2].xyz); }   /* somebody who carries: there, turn, and back. iC.w = minus half the way in metres. What is on their head walks with them */
 #endif
- wp = (M*vec4(p, 1.)).xyz; nr = normalize(mat3(M)*normal); gl_Position = projectionMatrix*viewMatrix*vec4(wp, 1.); }`;
+ wp = (M*vec4(p, 1.)).xyz; nr = normalize(mat3(M)*nn); gl_Position = projectionMatrix*viewMatrix*vec4(wp, 1.); }`;
 /** Boats and the people in them. mat.a: .04 thatch, .16 planks, .12 tar, .34 flag, .36 net. A wet, green band at the waterline, salt above it. */
 export const boatF = /* glsl */`
 in vec3 wp, op, nr, on; in vec4 vc, mt; in vec2 tuv; out vec4 frag; uniform float grime, lampOn; uniform vec3 mudCol, tA; uniform sampler2D thatchT, barkT; uniform float keyed;

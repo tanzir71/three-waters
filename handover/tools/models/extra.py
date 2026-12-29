@@ -145,6 +145,25 @@ def words(name):
                     for l in q.loops: a, b = next((x, y) for y in range(m+1) for x in range(n+1) if G[y][x] is l.vert); l[L].uv = (a/n if sx < 0 else 1-a/n, b/m)       # reads from left to right on both sides
             V.add(new('words', bm), '#f1ecdc', 'paint', 'body', 180)
     return f
-ALL = {f.__name__: f for f in (crate, floorfish, icepile, netheap, netpoles, pots, scales, mat, bench, washing, reeds, steps, mooring, logs, notice, patched, thatched, flagfloat, deer, doe, crab, egret, egret_down, dolphin, turtle, buffalo, x_roof, x_lamp, x_radio, x_flag, x_icebox, p_eye, p_bird, p_fish, p_rope, p_lamp, p_shell, p_net, p_star)}
+def chair(V):        # the wooden bed people rent on the beach, two under one umbrella
+    for i in range(7): V.add(rbox(.62, .10, .03, .005, 1, (0, -.72+i*.15, .40)), C('#a3764a', U(.85, 1.12)), 'plank')
+    for i in range(5): V.add(rbox(.62, .03, .10, .005, 1, (0, -.86-i*.09, .47+i*.11)), C('#a3764a', U(.85, 1.12)), 'plank')
+    [V.add(rbox(.05, .05, .42, .005, 1, (x, y, .20)), '#7c5836', 'plank') for x in (-.27, .27) for y in (-.72, .20)]; [V.add(rbox(.05, 1.05, .05, .005, 1, (x, -.25, .37)), '#7c5836', 'plank') for x in (-.27, .27)]
+# ------------------------------------------------------------------ houses from far away: the same outline and colours, a tenth of the triangles. Seen past 120 m
+def plate(V, P, col, surf): V.add(loft([[Vector(P[0]), Vector(P[1])], [Vector(P[3]), Vector(P[2])]]), col, surf)
+def box5(V, w, d, z0, z1, cols, surf, y=0): a, b = w/2, d/2; [plate(V, ((x0, y0+y, z0), (x1, y1+y, z0), (x1, y1+y, z1), (x0, y0+y, z1)), c, surf) for (x0, y0, x1, y1), c in zip(((-a, b, a, b), (a, b, a, -b), (a, -b, -a, -b), (-a, -b, -a, b)), cols)]
+def gable(V, w, d, z, rise, col, over=.35, surf='tin'): a, b = w/2+over, d/2+over; [plate(V, ((s*a, -b, z), (s*a, b, z), (0, b, z+rise), (0, -b, z+rise)), C(col, .96+.06*s), surf) for s in (-1, 1)]; [plate(V, ((-w/2, s*d/2, z), (w/2, s*d/2, z), (0, s*d/2, z+rise*.9), (0, s*d/2, z+rise*.9)), C(col, .6), surf) for s in (-1, 1)]
+def hill_hut_far(V):
+    W = '#b59a66'; box5(V, 4.0, 4.0, 1.0, 2.95, (W,)*4, 'thatch', -.3); plate(V, ((-2.15, -2.4, 1.03), (2.15, -2.4, 1.03), (2.15, 3.0, 1.03), (-2.15, 3.0, 1.03)), '#9a7f58', 'plank'); plate(V, ((-2.15, 3.0, .90), (2.15, 3.0, .90), (2.15, 3.0, 1.06), (-2.15, 3.0, 1.06)), '#7c5f36', 'plank')
+    plate(V, ((-.6, 1.73, 1.05), (.6, 1.73, 1.05), (.6, 1.73, 2.75), (-.6, 1.73, 2.75)), '#3a2e22', 'plank'); [plate(V, ((x-.09, y, -2.6), (x+.09, y, -2.6), (x+.09, y, z), (x-.09, y, z)), '#6d5238', 'plank') for x in (-1.9, 1.9) for y, z in ((-2.1, 1.0), (0, 1.0), (2.95, 3.0))]; gable(V, 4.2, 5.4, 2.95, 1.25, '#98785a')
+def tin_house_far(V): box5(V, 5.05, 4.05, .1, 2.55, ('#8fb6b0', '#7f9aa0', '#7f9aa0', '#7f9aa0'), 'tin'); [plate(V, ((x-w, 2.06, a), (x+w, 2.06, a), (x+w, 2.06, b), (x-w, 2.06, b)), c, 'paint') for x, w, a, b, c in ((0, .57, .25, 2.25, '#2f6fb0'), (-1.6, .37, 1.18, 1.92, '#2b3d46'), (1.6, .37, 1.18, 1.92, '#2b3d46'))]; gable(V, 5.2, 4.4, 2.55, 1.05, '#9aa0a2')
+def patched_far(V):
+    box5(V, 4.85, 4.05, .1, 2.42, ('#947f74', '#8a8a80', '#8f8a80', '#98867a'), 'tin'); plate(V, ((-.55, 2.06, .2), (.55, 2.06, .2), (.55, 2.06, 2.15), (-.55, 2.06, 2.15)), '#5a7a3f', 'worn')
+    for s in (-1, 1): [plate(V, ((s*2.85, -2.3+.93*j, 2.42), (s*2.85, -2.3+.93*(j+1), 2.42), (0, -2.3+.93*(j+1), 3.47), (0, -2.3+.93*j, 3.47)), ('#9aa0a2', '#8f5f45', '#a9aca9', '#a2684a', '#878f91')[(j+(s > 0)*2) % 5], 'tin') for j in range(5)]
+    plate(V, ((-3.0, 2.0, 2.25), (1.0, 2.0, 2.25), (1.0, 3.5, 1.85), (-3.0, 3.5, 1.85)), '#a88a55', 'thatch'); [plate(V, ((x-.05, 3.4, -.2), (x+.05, 3.4, -.2), (x+.05, 3.4, 1.86), (x-.05, 3.4, 1.86)), '#6d5238', 'plank') for x in (-2.9, .9)]
+def thatched_far(V):
+    box5(V, 4.2, 3.2, 0, 1.97, ('#a98e5c',)*4, 'thatch'); plate(V, ((-.6, 1.64, .2), (.6, 1.64, .2), (.6, 1.64, 1.85), (-.6, 1.64, 1.85)), '#3a2e22', 'plank'); R4 = lambda a, b, z: [(-a, -b, z), (a, -b, z), (a, b, z), (-a, b, z)]
+    for p, q in ((R4(2.9, 2.3, 1.55), R4(1.9, 1.3, 2.7)), (R4(1.9, 1.3, 2.7), R4(1.25, .1, 3.36))): [plate(V, (p[i], p[(i+1) % 4], q[(i+1) % 4], q[i]), C('#8c7444', .92+.06*(i % 2)), 'thatch') for i in range(4)]
+ALL = {f.__name__: f for f in (crate, floorfish, icepile, netheap, netpoles, pots, scales, mat, bench, washing, reeds, steps, mooring, logs, notice, patched, thatched, flagfloat, deer, doe, crab, egret, egret_down, dolphin, turtle, buffalo, x_roof, x_lamp, x_radio, x_flag, x_icebox, p_eye, p_bird, p_fish, p_rope, p_lamp, p_shell, p_net, p_star, chair, hill_hut_far, tin_house_far, patched_far, thatched_far)}
 ALL['basket'] = lambda V: basket(V, (0, 0, 0), .22, .20)
 for _n in SPOT: ALL['eyes_'+_n] = eyes(_n); ALL['words_'+_n] = words(_n)

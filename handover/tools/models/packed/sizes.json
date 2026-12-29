@@ -656,6 +656,21 @@
   "p_star": {
    "triangles": 64
   },
+  "chair": {
+   "triangles": 792
+  },
+  "hill_hut_far": {
+   "triangles": 32
+  },
+  "tin_house_far": {
+   "triangles": 20
+  },
+  "patched_far": {
+   "triangles": 36
+  },
+  "thatched_far": {
+   "triangles": 26
+  },
   "basket": {
    "triangles": 728
   },
