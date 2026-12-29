@@ -56,4 +56,4 @@ Saved: the week, money, boats and gear, fish in the ice, orders and job, the map
 | Phone, gamepad | Runs |
 | People at landings with things to say | Runs. `sim/buyers.js` |
 | Lake level through the year | Runs. Down 1.5 m by April, back in August, in steps of half a metre (`lakeLow` in `calendar.js`). The land rises, the water stays at 0 (`sink` in `world.js`). At 2 m Bilaichhari is cut off |
-| Text size, language | Shown in settings, do nothing yet |
+| Text size, language | Run. The Bangla words are in `docs/ui/words.js`. What people say at the landings is still English and waits for a native reader |

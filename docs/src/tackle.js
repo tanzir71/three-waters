@@ -19,7 +19,8 @@ export class Tackle {
     // the throw net
     const ng = new THREE.CircleGeometry(1, 48, 0, 6.2832); { const P = [], J = [], R = 9, A = 44; for (let i = 0; i <= R; i++) for (let j = 0; j < A; j++) { const a = j/A*6.2832, r = i/R; P.push(Math.sin(a)*r, 0, Math.cos(a)*r); } for (let i = 0; i < R; i++) for (let j = 0; j < A; j++) { const a = i*A + j, b = i*A + (j + 1) % A; J.push(a, b, b + A, a, b + A, a + A); } ng.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); ng.setIndex(J); } this.netU = { value: new THREE.Vector4(1, .4, .1, 1) }; this.net = mk(ng, E.mat(netV, netF, { ...E.blend, depthWrite: false }, { net: this.netU }), 96);
     this.floats = null; this.tip = new V3; this.phase = 0; this.thick = 1; }
-  geo(k) { return this.geos[k] ||= fishGeo(FISH[k].look, k.length*13 + 5); }
+  /** old: the mark of an old fish, or nothing */
+  geo(k) { const o = this.old || ''; return this.geos[k + o] ||= fishGeo(o ? { ...FISH[k].look, old: o } : FISH[k].look, k.length*13 + 5, o ? 1.6 : 1); }
   /** where the fish hangs when you look at it. Set by the camera of the catch page */
   show(k, kg, cm, at, turn, t = 0, hang = 0) { const f = this.fish; f.geometry = this.geo(k); f.visible = true; f.scale.setScalar(cm/100*1.12); f.position.set(...at); f.rotation.set(hang ? -Math.PI/2 : 0, turn, 0, 'YXZ'); this.wag.value.set(.018 + .02*Math.max(0, Math.sin(t*1.3)), t*7, 7, .18*Math.sin(t*.6)); }
   /** the whole tackle for one frame. rod: the Rod of sim/fight.js. boat: Boat. aim: where you point, a heading */
