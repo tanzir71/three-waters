@@ -7,6 +7,12 @@ export function date(week) { let n = num(START) + week*7; const year = Math.floo
 export const inside = (r, d) => { const a = num(r.from), b = num(r.to), n = num([d.month, d.day]); return a <= b ? n >= a && n <= b : n >= a || n <= b; };
 /** is rod and net work allowed on this water now? null, or the rule that closes it */
 export const closed = (id, d) => id === 'lake' ? (inside(RULES.lake, d) ? RULES.lake : null) : (inside(RULES.sea, d) ? RULES.sea : null);
+/** the last closed day, as people say it and as the board at a landing says it */
+export const until = (r) => `${r.to[1]} ${MONTHS[r.to[0] - 1]}`, untilBn = (r) => `${String(r.to[1]).replace(/\d/g, (c) => '০১২৩৪৫৬৭৮৯'[c])} ${BN[r.to[0] - 1]}`;
 export const banned = (k, d) => (k === 'ilish' && inside(RULES.ilish, d) ? RULES.ilish : null);
+/** on the sea: 'run' while the ilish come in from the deep, 'ban' while their mothers are let through, else null */
+export const ilish = (id, d) => id === 'lake' ? null : inside(RULES.ilish, d) ? 'ban' : d.month >= 7 && d.month <= 10 && !closed(id, d) && !(d.month === 10 && d.day > 7) ? 'run' : null;
+/** how far the lake lies below its September height, in metres. The power station uses the water through the dry months, and the rain gives it back. At 2 m Bilaichhari is cut off, so 1.5 is the end */
+export const lakeLow = (d) => { const n = d.month*100 + d.day; return n < 201 ? .5 : n < 316 ? 1 : n < 621 ? 1.5 : n < 716 ? 1 : n < 825 ? .5 : n < 1216 ? 0 : .5; };
 /** what the next nights bring: [{ weeks, rule, opens }], for the page of a landing */
 export function ahead(week, far = 6) { const L = []; let was = ['lake', 'coxs'].map((i) => !!closed(i, date(week))); for (let w = 1; w <= far; w++) { const d = date(week + w); ['lake', 'coxs'].forEach((id, i) => { const c = !!closed(id, d); if (c !== was[i]) { L.push({ weeks: w, id: id === 'lake' ? 'lake' : 'sea', opens: !c }); was[i] = c; } }); } return L; }

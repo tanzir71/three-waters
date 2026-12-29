@@ -59,7 +59,7 @@ vec3 skyAt(vec3 d, float lod){ float a0 = atan(d.x, d.z), az = a0 - sunAz; vec3 
 
 // ground() is shared by the land and by the road's outer edge, so the seam between them cannot be seen
 export const GROUND = /* glsl */`
-uniform sampler2D maskT, gA, gB, gC, gAn, gCn, gS; uniform vec3 mA, mB, mC, mS, tA, tB, tC, tS; uniform float extent, cropKind, rockAt; uniform vec3 beach; uniform vec4 dam; uniform vec2 rim;   // beach: how high the shore ground reaches, how wet, ripples. dam: x, z, how much lower the river is
+uniform sampler2D maskT, gA, gB, gC, gAn, gCn, gS; uniform vec3 mA, mB, mC, mS, tA, tB, tC, tS; uniform float extent, cropKind, rockAt; uniform vec3 beach; uniform vec4 dam; uniform vec2 rim; uniform float low;   // low: how far the lake has fallen. beach: how high the shore ground reaches, how wet, ripples. dam: x, z, how much lower the river is
 float levelAt(vec2 p){ return dam.w > .5 && (p.y > dam.y || (p.x < -380. && p.y > 2700.) || (p.x < -270. && p.y > 3285.)) ? dam.z : 0.; }
 vec3 scan(sampler2D t, vec3 mean, vec2 p){ vec2 q = mat2(.80, .60, -.60, .80)*p; float k = ss(.35, .65, N(p*.23)); return mix(texture(t, p*.31).rgb, texture(t, q*.197 + .37).rgb, k)/mean; }
 struct Gnd { vec3 c; vec3 n; float rough; float damp; };
@@ -69,7 +69,7 @@ Gnd ground(vec3 p, vec3 n0){
   vec3 na = texture(gAn, q*.31).rgb; vec2 s = (na.gb - .5)*vec2(1.1, 1.1); g.rough = na.r;
   if(cropKind > 0.){ float t = ss(.36, .5, m.b + .12*(a - .5))*ss(beach.x*.9, beach.x*1.1, hw); vec2 f = p.xz/vec2(26., 17.); vec2 id = floor(f + .12*a), e = abs(fract(f + .12*a) - .5); float bund = ss(.47, .485, max(e.x, e.y)); vec3 pc = mix(vec3(.30, .38, .12), vec3(.52, .46, .18), N(id*7.3))*(.80 + .4*b); g.c = mix(g.c, mix(pc, tA*1.05, bund), t*.85); }
   if(slope > .03){ float r = ss(rockAt, rockAt + .16, slope + .13*(b - .5) + .10*(a - .5)); if(r > .001){ vec3 w = pow(abs(n0), vec3(4.)); w /= w.x + w.y + w.z; vec3 u = (p + shift)*.115; vec3 rc = (texture(gC, u.zy).rgb*w.x + texture(gC, u.xz).rgb*w.y + texture(gC, u.xy).rgb*w.z)/mC*tC; vec3 rn = texture(gCn, u.zy).rgb*w.x + texture(gCn, u.xz).rgb*w.y + texture(gCn, u.xy).rgb*w.z; rc *= .66 + .62*N(vec2((p.y + shift.y)*.55 + a*3., q.x*.03)); g.c = mix(g.c, rc, r); s = mix(s, (rn.gb - .5)*1.6, r); } }
-  float edge = hw + .55*(a - .5)*beach.x + .22*(b - .5); float sh = ss(beach.x*1.08, beach.x*.72, edge); if(sh > .002){ vec3 S = scan(gS, mS, q*.9)*tS; float rip = sin(dot(p.xz, vec2(.9, .43))*5. + 5.*a + 2.*b)*beach.z*ss(.9, .2, hw); S *= 1. + .10*rip; float line = bell((hw - .42 - .22*(a - .5))/.05)*ss(.45, .7, N(q*2.7)); S = mix(S, S*vec3(.42, .38, .32), line*.6); g.c = mix(g.c, S, sh); s = mix(s, vec2(rip*.12) + (na.gb - .5)*.25, sh); }
+  float dry = low*step(-1., levelAt(p.xz)), edge = hw - dry + .55*(a - .5)*beach.x + .22*(b - .5); float sh = ss(beach.x*1.08, beach.x*.72, edge); if(sh > .002){ vec3 S = scan(gS, mS, q*.9)*tS; float rip = sin(dot(p.xz, vec2(.9, .43))*5. + 5.*a + 2.*b)*beach.z*ss(.9, .2, hw); S *= 1. + .10*rip; float line = bell((hw - .42 - .22*(a - .5))/.05)*ss(.45, .7, N(q*2.7)); S = mix(S, S*vec3(.42, .38, .32), line*.6); if(dry > 0.) S *= 1. - .20*ss(.55, 1., sin(hw*17. + 1.6*a + .7*b))*ss(dry + .5, dry, hw)*ss(.1, .3, hw); g.c = mix(g.c, S, sh); s = mix(s, vec2(rip*.12) + (na.gb - .5)*.25, sh); }
   g.damp = max(wet*ss(.25, .8, m.r)*.6, ss(.62, .06, hw + .22*(a - .5))*beach.y); g.c *= .84 + .32*a; g.c *= mix(vec3(1.), vec3(.56, .58, .62), g.damp); g.n = normalize(n0 + vec3(s.x, 0., s.y)*.85*(1. - .8*g.damp)); g.c *= .90 + .20*c; return g;
 }`;
 
@@ -183,11 +183,15 @@ void main(){ if(mirrored > .5 && wp.y < mirrorY - .05) discard; vec3 n = normali
   float lit = lampP.w*mix(.22, 1., lampOn); if(lit > 0.){ vec3 q = lampP.xyz - lp; float r2 = dot(q, q); l += c*vec3(1.5, .88, .38)*lit*(.35 + .65*sat(dot(normalize(mat3(carInv)*n), normalize(q)) + .3))/(.35 + 1.6*r2); if(g > .20 && g < .30 && r2 < .06) l = mix(l, vec3(2.3, 1.55, .75), lit); }
   frag = vec4(mix(l, air(l, wp), .8), keyed); }`;
 export const propF = /* glsl */`
-in vec3 wp, op, nr, on; in vec4 vc, mt; in vec2 tuv; in vec4 ic; out vec4 frag; uniform sampler2D thatchT, plasterT, barkT, gC; uniform vec3 mC;
+in vec3 wp, op, nr, on; in vec4 vc, mt; in vec2 tuv; in vec4 ic; out vec4 frag; uniform sampler2D thatchT, plasterT, barkT, gC, signT; uniform vec3 mC;
 vec3 tri(sampler2D t, vec3 p, vec3 w){ return texture(t, p.zy).rgb*w.x + texture(t, p.xz).rgb*w.y + texture(t, p.xy).rgb*w.z; }
 /* what a person wears comes from the person: ic is the colour of the shirt, and the rest is worked out from it */
 vec3 worn(vec3 c, float g, vec3 d){ if(g < .55 || g > .76) return c*d; if(g < .62) return d; if(g < .66){ vec3 q = d.brg; return mix(vec3(dot(q, vec3(.3, .5, .2))), q, .42)*.62 + vec3(.05, .045, .04); } if(g < .70) return mix(d.gbr, vec3(.86, .76, .58), .62); return c*(.74 + .55*fract(d.r*7.3 + d.g*3.1)); }
-void main(){ if(mirrored > .5 && wp.y < mirrorY + .02) discard; vec3 n = normalize(nr), v = normalize(eye - wp); float d2 = distance(wp, eye); if(dot(n, v) < 0.) n = -n; float g = mt.a; vec3 c = worn(vc.rgb, g, ic.rgb); vec3 w = pow(abs(on), vec3(4.)); w /= w.x + w.y + w.z; vec3 wq = wp + shift; float a = N2(wq.xz*1.3 + wq.y*1.7), b = N(wq.xz*9. + wq.y*11.);
+void main(){ if(mirrored > .5 && wp.y < mirrorY + .02) discard; vec3 n = normalize(nr), v = normalize(eye - wp); float d2 = distance(wp, eye); if(dot(n, v) < 0.) n = -n; float g = mt.a; vec3 c = worn(vc.rgb, g, ic.rgb);
+#ifdef SIGN
+  c = texture(signT, tuv).rgb;
+#endif
+  vec3 w = pow(abs(on), vec3(4.)); w /= w.x + w.y + w.z; vec3 wq = wp + shift; float a = N2(wq.xz*1.3 + wq.y*1.7), b = N(wq.xz*9. + wq.y*11.);
   if(g > .02 && g < .06) c *= mix(vec3(1.), tri(thatchT, op*.42, w)/vec3(.33, .313, .286), .9); else if(g < .10 && g > .06) c *= mix(vec3(1.), tri(plasterT, op*.55, w)/vec3(.448, .353, .235), .55); else if(g > .10 && g < .14) c *= mix(vec3(1.), tri(gC, op*.30, w)/mC, .95); else if(g > .14 && g < .2) c *= mix(vec3(1.), tri(barkT, op*vec3(1.1, .35, 1.1), w)/vec3(.258, .21, .166), .6);
   float foot = ss(.55, .0, op.y + .35*(a - .5)); c = mix(c, c*vec3(.66, .60, .50), foot*.6); c *= .84 + .3*a; float moss = ss(.55, .9, n.y*.6 + a*.6)*wet*step(.05, g); c = mix(c, c*vec3(.6, .86, .42), moss*.6); c *= mix(1., .80, wet*n.y*.8);
   float k; if(g > .35 && g < .40){ vec2 u = op.xz*4.4 + op.y*2.; float m = max(abs(fract(u.x + u.y) - .5), abs(fract(u.x - u.y) - .5)); if(d2 < 60. && m < .40 && b > .25) discard; } vec3 l = light(c, wp, n, max(0., op.y - 1.)*.3, vc.a, g > .30 && g < .35 ? .8 : 0., k); vec3 R = reflect(-v, n); float f = pow(1. - sat(dot(n, v)), 4.); l += skyAt(vec3(R.x, abs(R.y), R.z), 5.)*(f*(.10 + .30*wet)*(1. - mt.r*.7) + mt.g*.22)*mix(1., .5, cover(wp, 0.)); frag = vec4(air(l, wp), 1.); }`;

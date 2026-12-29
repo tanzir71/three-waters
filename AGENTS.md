@@ -51,7 +51,7 @@ If medium misses 22 ms, let the picture shrink by itself, never below half. If i
 
 - `new THREE.Vector4()` starts with w = 1. The fish skin reads w as how far it bends. Write all four numbers.
 - Two waters that swap must have the **same wave length and direction**, or the sea slides under the boat. Only the height of the waves may change.
-- The lake is 13 m higher than the river. The rule for which side you are on is `level()` in `world.js`. The same rule stands in `glsl.js`, `sea.js`, `bake_water.py` and `draw_maps.py`. Change all five or none.
+- The lake is 13 m higher than the river. The rule for which side you are on is `level()` in `world.js`. The same rule stands in `glsl.js`, `sea.js`, `bake_water.py` and `draw_maps.py`. Change all five or none. When the lake falls in the dry months the water stays at 0 and the bed comes up instead (`sink` in `world.js`), so this rule never changes.
 - Moving the player between two sheets moves the camera's last matrix too (`Engine.jump`), or one frame smears.
 - Clouds and showers built from the angle round you show a seam in the north. Build them from the direction as a vector.
 - Birds and shoals wander. Ask `where(ground, time)`, never `ground.x`.

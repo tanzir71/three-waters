@@ -34,4 +34,7 @@ export const BUYERS = {
 /** what the buyer says now. at: 'sheet:Place'. what: hi, none, old, paid or work */
 export function says(at, what) { const b = BUYERS[at]; return b ? { name: b.name, say: b[what] } : null; }
 /** for places where nobody buys: who tells you about work there */
+/** what they say in the weeks when nobody may fish */
+export const WAIT = { lake: ['The carp are having children. We have tea.', 'Not one fish until August. Look at my floor, how clean.', 'Mend the net now, and it holds until next year.', 'The lake is resting. So is my back.'], sea: ['Fifty-eight days. I count them on this wall.', 'The boats are on the sand. The children have never been so happy.', 'If you see a net out there, bring it in. It should not be there.', 'Everybody is a carpenter this month.'],
+  run: ['The ilish are running. Nobody here has slept since Friday.', 'Silver, all of it. Go before they do.', 'My aunt is frying already. Bring the rest of it.', 'Set the long net across the stream. Then wait, that is all.'], ban: ['No ilish now, not one. The mothers are going up to lay.', 'Twenty-two days without ilish. My aunt is not speaking to me.', 'Every ilish you leave today is a hundred next year.', 'Other fish, yes. Ilish, no. Not even a small one.'] };
 export const QUIET = { 'coxs:Sonadia': { name: 'Rokeya', say: 'We count the turtles here. No nets past the yellow buoys, please.' } };

@@ -55,5 +55,5 @@ Saved: the week, money, boats and gear, fish in the ice, orders and job, the map
 | Runs against the clock | Runs |
 | Phone, gamepad | Runs |
 | People at landings with things to say | Runs. `sim/buyers.js` |
-| Lake level through the year | Planned |
+| Lake level through the year | Runs. Down 1.5 m by April, back in August, in steps of half a metre (`lakeLow` in `calendar.js`). The land rises, the water stays at 0 (`sink` in `world.js`). At 2 m Bilaichhari is cut off |
 | Text size, language | Shown in settings, do nothing yet |

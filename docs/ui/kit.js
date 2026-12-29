@@ -40,6 +40,8 @@ export const hold = (h, H, y = 0) => h.kg > 0 && G('In the boat', T(50, H - 84 +
 /** what is being carried for somebody */
 export const cargo = (l, W, H) => l && G('Cargo', T(W - 230, H - 86, l.name, 24, { a: 'r', w: 700, sh: 1 }), T(W - 230, H - 56, `${Math.round(l.good*100)}% good`, 18, { a: 'r', w: 600, sh: 1, c: l.good > .7 ? C.mint : C.coral }), R(W - 380, H - 26, 150, 3, C.text, .38), R(W - 380, H - 26, 150*l.good, 3, l.good > .7 ? C.mint : C.coral));
 export const TOOL = { rod: 'Rod', throw: 'Throw net', long: 'Long net' };
+/** in the closed weeks this lies where your tools are named */
+export const shut = (s, H) => G('Closed', P(50, H - 146, 78 + s.length*8.4 + 92, 34, { c: C.ink, o: .82 }), V(ICON.fish, 64, H - 139, 20/24, { s: C.coral }), T(94, H - 137, 'No fishing until ' + s, 18, { w: 700 }));
 export const tool = (v, H, keys = false) => G('In your hands', P(50, H - 146, v.tool === 'rod' ? 214 : 132, 34, { c: C.ink, o: .82 }), V(ICON[{ rod: 'rod', throw: 'net', long: 'long' }[v.tool]], 64, H - 139, 20/24), T(94, H - 137, TOOL[v.tool], 18, { w: 700 }), v.tool === 'rod' && T(250, H - 135, BAIT[v.bait].name, 16, { a: 'r', w: 600, c: C.mute }), keys && G('Keys', key(54, H - 182, 'R', 'Change', 28), v.tool === 'rod' && key(150, H - 182, 'B', 'Bait', 28)));
 export const say = (s, W, H, who = null) => { if (!s) return null; const w = Math.max(180, 64 + s.length*8.700); return G('Said', P(W/2 - w/2, H - 116, w, 44, { c: C.ink, o: .84 }), V(ICON[who || 'person'], W/2 - w/2 + 20, H - 105, 22/24, { s: C.amber }), T(W/2 - w/2 + 54, H - 104, s, 18, { f: 'body', w: 500 })); };
 /** the small map. me: [x, z] on the sheet, E its half size */

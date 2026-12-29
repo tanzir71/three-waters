@@ -19,6 +19,8 @@ class Heap { constructor() { this.k = []; this.v = []; this.n = 0; } push(k, v) 
 export class WorldChart {
   constructor(worlds) { this.c = Object.fromEntries(Object.entries(worlds).map(([id, w]) => [id, new Chart(id, w)])); this.memo = new Map(); }
   place(n) { const [id, k] = n.split(':'); return { id, k, ...this.c[id].w.nodes[k] }; }
+  /** the shape of one water has changed */
+  renew(id, w) { this.c[id] = new Chart(id, w); this.memo.clear(); }
   /** the way between two places in the world, sheet by sheet: { legs: [{ id, P, len, lift }], len } */
   way(a, b) { const key = a + '|' + b; let r = this.memo.get(key); if (r === undefined) { const p = this.place(a), q = this.place(b); r = this.from(p.id, p.boat, b); this.memo.set(key, r); } return r; }
   from(id, at, b) { const q = this.place(b), legs = [], go = (id, a, c, more = {}) => { const r = this.c[id].route(a, c); if (!r) return false; legs.push({ id, ...r, ...more }); return true; }; const end = () => ({ legs, len: legs.reduce((s, l) => s + l.len, 0) }); let here = at;
